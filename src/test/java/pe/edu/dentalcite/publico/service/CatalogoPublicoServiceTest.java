@@ -133,7 +133,7 @@ class CatalogoPublicoServiceTest {
     }
 
     /**
-     * Los odontólogos del detalle salen de la misma consulta que RN-08 usa para
+     * Los odontólogos del detalle salen de la misma consulta que se usa para
      * resolver «cualquier odontólogo» en el motor de disponibilidad. Si aquí se
      * escribiera otra, la web podría anunciar a alguien que el motor no propone.
      */

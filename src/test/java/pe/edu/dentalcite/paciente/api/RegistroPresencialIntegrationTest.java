@@ -26,9 +26,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * HU-12, RF-06: el alta presencial de extremo a extremo, con sus tres primeros
+ * El alta presencial de extremo a extremo, con sus tres primeros
  * criterios y las pruebas negativas de autorización que la Definición de
- * Terminado exige de toda operación nueva (RNF-04).
+ * Terminado exige de toda operación nueva.
  */
 @SpringBootTest
 @ActiveProfiles("test")
@@ -83,7 +83,7 @@ class RegistroPresencialIntegrationTest {
                 java.util.UUID.fromString(paciente.path("id").asText())));
     }
 
-    /** Criterio 2, RN-10: la identidad es el par (tipo, número) de documento. */
+    /** Criterio 2: la identidad es el par (tipo, número) de documento. */
     @Test
     @WithMockUser(authorities = "SCOPE_RECEPCIONISTA")
     void registrarPaciente_conDocumentoYaRegistrado_devuelve409() throws Exception {
@@ -100,7 +100,7 @@ class RegistroPresencialIntegrationTest {
                 .andExpect(status().isConflict());
     }
 
-    /** Criterio 3, RNF-06: sin consentimiento del titular no hay alta. */
+    /** Criterio 3: sin consentimiento del titular no hay alta. */
     @Test
     @WithMockUser(authorities = "SCOPE_RECEPCIONISTA")
     void registrarPaciente_sinConsentimiento_devuelve400() throws Exception {

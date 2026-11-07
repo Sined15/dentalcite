@@ -25,7 +25,7 @@ import java.util.UUID;
 /**
  * Siembra y retira el escenario de una prueba de exclusión mutua.
  *
- * <p>Las dos pruebas de HU-10 —la normal y la que corre sin Redis— necesitan
+ * <p>Las dos pruebas de exclusión mutua —la normal y la que corre sin Redis— necesitan
  * exactamente lo mismo: una especialidad, un tratamiento, odontólogos con
  * horario y un puñado de pacientes con ficha. Se comparte aquí para que no haya
  * dos copias que se desincronicen, que es justo lo que pasaría con cien líneas de
@@ -65,7 +65,7 @@ class SembradorDeAgenda {
         this.consultorioRepository = consultorioRepository;
     }
 
-    /** Un lunes futuro: lejos de las dos horas de RN-05 y dentro de los noventa días. */
+    /** Un lunes futuro: lejos de las dos horas de antelación y dentro de los noventa días. */
     static LocalDate proximoLunes() {
         LocalDate dia = LocalDate.now().plusDays(14);
         while (dia.getDayOfWeek().getValue() != 1) {

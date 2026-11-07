@@ -28,8 +28,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Alta presencial del paciente (HU-12, RF-06), búsqueda y ficha (HU-13, RF-07 y
- * RF-08).
+ * Alta presencial del paciente, búsqueda y ficha.
  *
  * <p>El dominio {@code paciente} no tiene entidad propia —como
  * {@code disponibilidad}—: la tabla es {@code fichas} y su dueño sigue siendo el
@@ -61,7 +60,7 @@ public class PacienteService {
 
         if (fichaRepository.existsByTipoDocumentoAndDocumento(tipoDocumento, documento)) {
             throw new IllegalStateException(
-                    "Ya existe un paciente registrado con ese tipo y número de documento (RN-10).");
+                    "Ya existe un paciente registrado con ese tipo y número de documento.");
         }
 
         String numeroHistoria = String.format("HC-%05d", fichaRepository.getNextHistoriaClinica());

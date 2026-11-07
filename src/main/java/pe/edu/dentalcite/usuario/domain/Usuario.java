@@ -59,7 +59,7 @@ public class Usuario {
     @Column(name = "tokens_validos_desde", nullable = false)
     private OffsetDateTime tokensValidosDesde = OffsetDateTime.now();
 
-    // RNF-05: respaldo persistente del bloqueo por fuerza bruta (ver AuthService),
+    // Respaldo persistente del bloqueo por fuerza bruta (ver AuthService),
     // usado cuando la caché rápida en Redis no está disponible.
     @Builder.Default
     @Column(name = "intentos_fallidos", nullable = false)

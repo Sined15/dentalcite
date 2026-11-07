@@ -18,18 +18,18 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Una sesión del plan (HU-17 · RF-23 · RN-15).
+ * Una sesión del plan.
  *
- * <p>RN-15 le da tres estados: <strong>pendiente</strong> sin cita enlazada,
+ * <p>Tiene tres estados: <strong>pendiente</strong> sin cita enlazada,
  * <strong>atendida</strong> cuando la cita enlazada lo alcanza y
  * <strong>cerrada</strong> al registrarse su recomendación. Todas nacen
  * pendientes, y pasan a atendidas cuando una cita atendida las ocupa; el estado
  * cerrado llegará con el registro de recomendaciones, y la constante está ya
  * porque los estados son del modelo y no de la historia que los estrena.
  *
- * <p>Es una fila y no un contador en {@link Plan} porque RN-16 exige que «una
- * sesión admita como máximo una cita enlazada, y una cita como máximo una
- * sesión»: eso es una relación entre entidades, y un número no la sostiene.
+ * <p>Es una fila y no un contador en {@link Plan} porque una
+ * sesión admite como máximo una cita enlazada, y una cita como máximo una
+ * sesión: eso es una relación entre entidades, y un número no la sostiene.
  */
 @Entity
 @Table(name = "plan_sesiones")
@@ -40,13 +40,13 @@ import java.util.UUID;
 @AllArgsConstructor
 public class PlanSesion {
 
-    /** RN-15: sin cita enlazada. Es como nacen todas (HU-17). */
+    /** Sin cita enlazada. Es como nacen todas. */
     public static final String ESTADO_PENDIENTE = "PENDIENTE";
 
-    /** RN-15: la ocupa una cita que ya fue atendida. */
+    /** La ocupa una cita que ya fue atendida. */
     public static final String ESTADO_ATENDIDA = "ATENDIDA";
 
-    /** RN-15: se registró su recomendación. Lo alcanza HU-19. */
+    /** Se registró su recomendación. Lo alcanza el cierre de la sesión. */
     public static final String ESTADO_CERRADA = "CERRADA";
 
     @Id

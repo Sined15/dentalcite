@@ -42,7 +42,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * RN-12 y RN-03 ejercidas contra filas reales de {@code citas}.
+ * La baja y el bloqueo ejercidos contra filas reales de {@code citas}.
  *
  * <p>Estas reglas estaban implementadas y probadas solo con dobles de Mockito, de
  * modo que las dos consultas <strong>nativas</strong> de {@code hasCitasActivas}
@@ -152,7 +152,7 @@ class CitasActivasIntegrationTest {
         return req;
     }
 
-    // ------------------------------------------------------------ RN-12 · baja
+    // ------------------------------------------------------------ Baja
 
     @Test
     @WithMockUser(authorities = "SCOPE_ADMINISTRADOR")
@@ -161,7 +161,7 @@ class CitasActivasIntegrationTest {
 
         mockMvc.perform(patch("/api/v1/tratamientos/" + tratamiento.getId()))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value(containsString("RN-12")));
+                .andExpect(jsonPath("$.message").value(containsString("citas activas")));
     }
 
     @Test
@@ -174,7 +174,7 @@ class CitasActivasIntegrationTest {
     @Test
     @WithMockUser(authorities = "SCOPE_ADMINISTRADOR")
     void darDeBajaTratamiento_conCitaCancelada_retorna204() throws Exception {
-        // RN-09: la cancelada no ocupa odontologo ni consultorio, asi que no impide la baja.
+        // La cancelada no ocupa odontologo ni consultorio, asi que no impide la baja.
         sembrarCita("CANCELADA", OffsetDateTime.now().plusDays(2));
 
         mockMvc.perform(patch("/api/v1/tratamientos/" + tratamiento.getId()))
@@ -184,7 +184,7 @@ class CitasActivasIntegrationTest {
     @Test
     @WithMockUser(authorities = "SCOPE_ADMINISTRADOR")
     void darDeBajaTratamiento_conCitaPasada_retorna204() throws Exception {
-        // RN-09: activa es la confirmada cuya hora de fin no ha pasado.
+        // Activa es la confirmada cuya hora de fin no ha pasado.
         sembrarCita(Cita.ESTADO_CONFIRMADA, OffsetDateTime.now().minusDays(3));
 
         mockMvc.perform(patch("/api/v1/tratamientos/" + tratamiento.getId()))
@@ -198,7 +198,7 @@ class CitasActivasIntegrationTest {
 
         mockMvc.perform(patch("/api/v1/odontologos/" + odontologo.getId()))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value(containsString("RN-12")));
+                .andExpect(jsonPath("$.message").value(containsString("citas activas")));
     }
 
     @Test
@@ -208,12 +208,12 @@ class CitasActivasIntegrationTest {
                 .andExpect(status().isNoContent());
     }
 
-    // ------------------------------------------------------------ RN-03 · bloqueo
+    // ------------------------------------------------------------ Bloqueo
 
     @Test
     @WithMockUser(authorities = "SCOPE_ADMINISTRADOR")
     void crearBloqueo_queAlcanzaUnaCitaActiva_retorna409ConLaListaDeCitas() throws Exception {
-        // HU-07: el sistema lista esas citas y no aplica el bloqueo hasta que se
+        // El sistema lista esas citas y no aplica el bloqueo hasta que se
         // cancelen con motivo.
         Cita cita = sembrarCita(Cita.ESTADO_CONFIRMADA, OffsetDateTime.now().plusDays(2));
 
@@ -263,7 +263,7 @@ class CitasActivasIntegrationTest {
     @Test
     @WithMockUser(authorities = "SCOPE_ADMINISTRADOR")
     void crearBloqueoDeConsultorio_queAlcanzaUnaCitaActiva_retorna409() throws Exception {
-        // RN-02: el consultorio tambien se comprueba, no solo el odontologo.
+        // El consultorio tambien se comprueba, no solo el odontologo.
         sembrarCita(Cita.ESTADO_CONFIRMADA, OffsetDateTime.now().plusDays(2));
 
         BloqueoRequest req = bloqueoDe(OffsetDateTime.now().plusDays(1),

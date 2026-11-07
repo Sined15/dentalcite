@@ -22,7 +22,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * HU-05 / RNF-12: Redis es una caché best-effort; PostgreSQL conserva el dato de
+ * Redis es una caché best-effort; PostgreSQL conserva el dato de
  * autoridad, de modo que ninguna caída de Redis puede propagarse como error.
  */
 @ExtendWith(MockitoExtension.class)

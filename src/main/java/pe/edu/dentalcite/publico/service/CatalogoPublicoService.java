@@ -20,8 +20,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * El catálogo clínico tal como lo recorre quien todavía no tiene cuenta (HU-06,
- * criterios de la revisión v4).
+ * El catálogo clínico tal como lo recorre quien todavía no tiene cuenta.
  *
  * <p>El dominio {@code publico} no tiene entidad propia, como {@code
  * disponibilidad} y {@code paciente}: los datos son de {@code especialidad},
@@ -68,7 +67,7 @@ public class CatalogoPublicoService {
      * La especialidad con sus tratamientos y sus odontólogos.
      *
      * <p>Los odontólogos salen de {@code findActivosConEspecialidad}, que ya
-     * existía: es exactamente la pregunta que RN-08 le hace al motor de
+     * existía: es exactamente la pregunta que se le hace al motor de
      * disponibilidad para resolver «cualquier odontólogo». Escribir aquí una
      * segunda consulta equivalente sería tener la regla con dos respuestas, y la
      * web anunciaría a alguien que el motor no propondría.

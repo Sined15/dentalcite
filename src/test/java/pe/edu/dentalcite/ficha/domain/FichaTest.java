@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * RN-10: el paciente se identifica por su tipo y número de documento, y el tipo
+ * El paciente se identifica por su tipo y número de documento, y el tipo
  * nunca puede quedar nulo (la columna es NOT NULL).
  */
 class FichaTest {

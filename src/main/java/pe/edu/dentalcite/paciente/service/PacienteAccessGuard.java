@@ -42,14 +42,14 @@ public class PacienteAccessGuard {
                 return;
             }
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-                    "No ha atendido a este paciente, así que no puede ver su ficha (RNF-06).");
+                    "No ha atendido a este paciente, así que no puede ver su ficha.");
         }
 
         if (usuario.getFicha() != null && usuario.getFicha().getId().equals(fichaId)) {
             return;
         }
         throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-                "Solo puede consultar su propia ficha (RNF-06).");
+                "Solo puede consultar su propia ficha.");
     }
 
     public UUID odontologoDelListado() {

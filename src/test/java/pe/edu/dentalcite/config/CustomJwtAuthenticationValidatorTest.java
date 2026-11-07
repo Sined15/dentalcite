@@ -25,7 +25,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * HU-05: la validación de vigencia consulta la marca {@code tokens_validos_desde}
+ * La validación de vigencia consulta la marca {@code tokens_validos_desde}
  * en PostgreSQL, con Redis como caché positiva de vigencia breve.
  */
 @ExtendWith(MockitoExtension.class)
@@ -99,7 +99,7 @@ class CustomJwtAuthenticationValidatorTest {
 
     @Test
     void validate_sinCache_consultaPostgreSQLYCacheaLaMarca() {
-        // RNF-12: PostgreSQL es la fuente de autoridad cuando Redis no responde.
+        // PostgreSQL es la fuente de autoridad cuando Redis no responde.
         UUID userId = UUID.randomUUID();
         Instant issuedAt = Instant.now();
         Instant validosDesde = issuedAt.minusSeconds(3600);

@@ -35,10 +35,10 @@ public class TratamientoService {
                 .map(this::mapTratamiento);
     }
 
-    /** RN-04: la duración de la cita es la del tratamiento, múltiplo de quince minutos. */
+    /** La duración de la cita es la del tratamiento, múltiplo de quince minutos. */
     private void validarDuracion(int duracion) {
         if (duracion < 15 || duracion > 240 || duracion % 15 != 0) {
-            throw new IllegalArgumentException("La duración debe ser múltiplo de 15 minutos entre 15 y 240 (RN-04).");
+            throw new IllegalArgumentException("La duración debe ser múltiplo de 15 minutos entre 15 y 240.");
         }
     }
 
@@ -71,7 +71,7 @@ public class TratamientoService {
     /**
      * PUT: reemplaza el tratamiento completo (Tabla 10 concede {@code U} sobre el
      * catálogo clínico al administrador). No toca la marca de actividad: darlo de
-     * baja es {@link #darDeBajaTratamiento(UUID)}, que además comprueba RN-12.
+     * baja es {@link #darDeBajaTratamiento(UUID)}, que además comprueba que no tenga citas activas.
      */
     @Transactional
     public TratamientoResponseDTO actualizarTratamiento(UUID id, TratamientoRequestDTO request) {
@@ -108,7 +108,7 @@ public class TratamientoService {
         }
 
         if (tratamientoRepository.hasCitasActivas(id)) {
-            throw new IllegalStateException("No se puede dar de baja un tratamiento con citas activas (RN-12).");
+            throw new IllegalStateException("No se puede dar de baja un tratamiento con citas activas.");
         }
 
         tratamiento.setActivo(false);

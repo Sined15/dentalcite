@@ -53,7 +53,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * HU-08 de extremo a extremo, contra PostgreSQL y Redis reales.
+ * La consulta de disponibilidad de extremo a extremo, contra PostgreSQL y Redis reales.
  *
  * <p>Como el resto de pruebas de integración del proyecto, no lleva
  * {@code @Transactional}: la petición atraviesa la cadena de filtros y el motor
@@ -99,7 +99,7 @@ class DisponibilidadControllerIntegrationTest {
         objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());
 
-        // Un lunes futuro, lejos de la ventana de dos horas de RN-05 y dentro de
+        // Un lunes futuro, lejos de la ventana de dos horas de antelación y dentro de
         // los noventa días del horizonte.
         lunes = LocalDate.now(ZONA).plusDays(14);
         while (lunes.getDayOfWeek().getValue() != 1) {
@@ -251,7 +251,7 @@ class DisponibilidadControllerIntegrationTest {
     @Test
     @WithMockUser(authorities = "SCOPE_PACIENTE")
     void consultarDisponibilidad_conBloqueoDelOdontologo_noOfreceEseRango() throws Exception {
-        // CA-4 / RN-03: el bloqueo declarado en HU-07 lo consume este motor.
+        // CA-4: el bloqueo declarado lo consume este motor.
         bloqueosSembrados.add(bloqueoRepository.save(Bloqueo.builder()
                 .odontologo(odontologoRepository.findById(odontologoId).orElseThrow())
                 .motivo("Congreso")
@@ -270,13 +270,13 @@ class DisponibilidadControllerIntegrationTest {
     @Test
     @WithMockUser(authorities = "SCOPE_PACIENTE")
     void consultarDisponibilidad_conTodosLosConsultoriosOcupados_noOfreceEsaFranja() throws Exception {
-        // CA-6 / RF-14: la franja sin consultorio libre no se ofrece. Las citas que
+        // CA-6: la franja sin consultorio libre no se ofrece. Las citas que
         // los ocupan son de otros odontologos, asi que no bloquean al nuestro.
         //
         // Cada consultorio lo ocupa un odontologo DISTINTO. Antes los ocupaba el
-        // mismo para todos, que es un solapamiento que RN-01 prohibe: la base lo
+        // mismo para todos, que es un solapamiento que se prohíbe: la base lo
         // aceptaba solo porque aun no existia la restriccion de exclusion de
-        // HU-10, y con ella la siembra fallaba al segundo INSERT.
+        // las citas, y con ella la siembra fallaba al segundo INSERT.
         List<Consultorio> consultorios = consultorioRepository.findByInoperativoFalse();
         for (Consultorio consultorio : consultorios) {
             Odontologo ocupante = nuevoOdontologoAuxiliar();
@@ -300,7 +300,7 @@ class DisponibilidadControllerIntegrationTest {
         assertTrue(inicios.contains("12:00:00"));
     }
 
-    /** Un odontologo de usar y tirar, para ocupar un consultorio sin chocar con RN-01. */
+    /** Un odontologo de usar y tirar, para ocupar un consultorio sin provocar un solapamiento. */
     private Odontologo nuevoOdontologoAuxiliar() {
         Ficha suya = fichaRepository.save(Ficha.builder()
                 .numeroHistoria(String.format("HC-%05d", fichaRepository.getNextHistoriaClinica()))
@@ -337,7 +337,7 @@ class DisponibilidadControllerIntegrationTest {
     @Test
     @WithMockUser(authorities = "SCOPE_PACIENTE")
     void consultarDisponibilidad_conRangoMayorQueCatorceDias_retornaBadRequest() throws Exception {
-        // RNF-01 acota el rango consultable; quince dias ya no se sirven.
+        // Se acota el rango consultable; quince dias ya no se sirven.
         mockMvc.perform(get(RUTA)
                         .param("tratamientoId", tratamientoId.toString())
                         .param("desde", lunes.toString())
@@ -440,7 +440,7 @@ class DisponibilidadControllerIntegrationTest {
     }
 
     // ------------------------------------------------------------------
-    // RNF-04 · autorizacion
+    // Autorizacion
     // ------------------------------------------------------------------
 
     @Test

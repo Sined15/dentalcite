@@ -156,10 +156,10 @@ class UsuarioControllerIntegrationTest {
     @WithMockUser(authorities = "SCOPE_ADMINISTRADOR")
     void crearUsuario_conRolAdmin_retorna201() throws Exception {
         UsuarioRequestDTO request = new UsuarioRequestDTO();
-        request.setNombre("Recepcion Demo"); // HU-04: correo, nombre y rol
+        request.setNombre("Recepcion Demo"); // Correo, nombre y rol
         request.setCorreo("nuevo.odonto@dentalcite.com");
         request.setRol("ODONTOLOGO");
-        // RN-11: una cuenta ODONTOLOGO necesita ficha, o nunca podría registrarse
+        // Una cuenta ODONTOLOGO necesita ficha, o nunca podría registrarse
         // como odontólogo ni declarar su horario.
         request.setDocumento("40555001");
         request.setPasswordProvisional("temporal123");
@@ -264,8 +264,8 @@ class UsuarioControllerIntegrationTest {
                 .andExpect(status().isForbidden());
     }
 
-    // HU-04: «Dado que no soy ADMINISTRADOR, cuando invoque cualquier operación
-    // sobre cuentas, entonces recibiré 403» (RNF-04). Hasta aquí solo estaban
+    // «Dado que no soy ADMINISTRADOR, cuando invoque cualquier operación
+    // sobre cuentas, entonces recibiré 403». Hasta aquí solo estaban
     // cubiertas las lecturas; la Definición de Terminado pide las negativas de
     // todas las operaciones propias de la historia.
 

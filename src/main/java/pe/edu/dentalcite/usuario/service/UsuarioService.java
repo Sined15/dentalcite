@@ -105,7 +105,7 @@ public class UsuarioService {
         if (!traeDocumento) {
             if (ROL_ODONTOLOGO.equals(request.getRol())) {
                 throw new IllegalArgumentException(
-                        "Una cuenta de rol ODONTOLOGO necesita el documento de la persona para crear su ficha (RN-11).");
+                        "Una cuenta de rol ODONTOLOGO necesita el documento de la persona para crear su ficha.");
             }
             if (ROL_PACIENTE.equals(request.getRol())) {
                 throw new IllegalArgumentException(
@@ -125,7 +125,7 @@ public class UsuarioService {
         if (existente.isPresent()) {
             pe.edu.dentalcite.ficha.domain.Ficha ficha = existente.get();
             if (usuarioRepository.existsByFichaId(ficha.getId())) {
-                throw new IllegalStateException("La ficha de esa persona ya tiene una cuenta asociada (RN-11).");
+                throw new IllegalStateException("La ficha de esa persona ya tiene una cuenta asociada.");
             }
             return ficha;
         }

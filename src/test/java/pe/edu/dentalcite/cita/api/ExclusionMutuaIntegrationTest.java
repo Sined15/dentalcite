@@ -46,7 +46,7 @@ import static org.springframework.security.test.web.servlet.setup.SecurityMockMv
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 /**
- * HU-10 · exclusión mutua bajo concurrencia, contra PostgreSQL y Redis reales.
+ * Exclusión mutua bajo concurrencia, contra PostgreSQL y Redis reales.
  *
  * <p>Estas pruebas van en la suite normal y no detrás del flag de rendimiento:
  * son criterios de aceptación, no mediciones. Si dejan de pasar, el sistema
@@ -167,13 +167,13 @@ class ExclusionMutuaIntegrationTest {
     }
 
     // ------------------------------------------------------------------
-    // CA-1 · RN-01 · cien peticiones sobre la misma franja
+    // CA-1 · cien peticiones sobre la misma franja
     // ------------------------------------------------------------------
 
     @Test
     void cienPeticionesSobreLaMismaFranja_creanExactamenteUnaCita() throws Exception {
         UUID odontologoId = sembrador.sembrarOdontologo();
-        // Cien pacientes distintos: RN-07 no dejaría a uno solo pedir cien veces.
+        // Cien pacientes distintos: el tope no dejaría a uno solo pedir cien veces.
         List<UUID> pacientes = sembrador.sembrarPacientes(PETICIONES);
         LocalTime hora = LocalTime.of(9, 0);
 
@@ -196,7 +196,7 @@ class ExclusionMutuaIntegrationTest {
     }
 
     // ------------------------------------------------------------------
-    // CA-2 · RN-02 · el pool de consultorios
+    // CA-2 · el pool de consultorios
     // ------------------------------------------------------------------
 
     @Test
@@ -227,14 +227,14 @@ class ExclusionMutuaIntegrationTest {
     }
 
     // ------------------------------------------------------------------
-    // RNF-12 · inspección de las restricciones
+    // Inspección de las restricciones
     // ------------------------------------------------------------------
 
     @Test
     @Transactional(readOnly = true)
     @SuppressWarnings("unchecked")
     void laBaseDeclaraLasDosRestriccionesDeExclusion() {
-        // El instrumento de verificación que nombra RNF-12 es literalmente este:
+        // El instrumento de verificación que se pide es literalmente este:
         // «inspección de las restricciones». Que el sistema se comporte bien no
         // basta si la garantía no está donde el requisito la exige.
         List<String> nombres = entityManager.createNativeQuery("""

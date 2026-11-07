@@ -52,7 +52,7 @@ public class BloqueoServiceTest {
     @Mock
     private pe.edu.dentalcite.cita.repository.CitaRepository citaRepository;
 
-    // HU-08: el servicio invalida la cache de franjas al tocar la agenda. Se
+    // El servicio invalida la cache de franjas al tocar la agenda. Se
     // simula para que estas pruebas sigan siendo del servicio y no de Redis.
     @Mock
     private pe.edu.dentalcite.disponibilidad.service.FranjasCache franjasCache;
@@ -155,7 +155,7 @@ public class BloqueoServiceTest {
         // El agujero que cerró A4: adjuntar el identificador propio hacía que la
         // verificación saliera por la rama de propiedad y nadie mirase el
         // consultorio, de modo que cualquier odontólogo podía dejar un consultorio
-        // inoperativo para toda la clínica (RNF-04, Tabla 10).
+        // inoperativo para toda la clínica.
         autenticarComoElOdontologoDuenio();
         when(odontologoRepository.findById(odontologoId)).thenReturn(Optional.of(odontologo));
         when(consultorioRepository.findById(consultorioId)).thenReturn(Optional.of(consultorio));
@@ -235,7 +235,7 @@ public class BloqueoServiceTest {
 
     @Test
     void crearBloqueo_conCitasActivasEnElRango_lasListaYNoAplicaElBloqueo() {
-        // HU-07 / RN-03: «el sistema me listará esas citas y no aplicará el bloqueo
+        // «el sistema me listará esas citas y no aplicará el bloqueo
         // hasta que se cancelen con motivo».
         mockSecurityContext(UUID.randomUUID().toString(), "SCOPE_ADMINISTRADOR");
         when(odontologoRepository.findById(odontologoId)).thenReturn(Optional.of(odontologo));
@@ -403,7 +403,7 @@ public class BloqueoServiceTest {
 
     @Test
     void listarBloqueos_comoOdontologo_ocultaLosDeOtrosYConservaLosDeConsultorio() {
-        // RNF-04: un odontologo no ve la agenda de sus colegas, pero si los bloqueos
+        // Un odontologo no ve la agenda de sus colegas, pero si los bloqueos
         // de consultorio, que afectan a toda la clinica.
         UUID usuarioId = UUID.randomUUID();
         mockSecurityContext(usuarioId.toString(), "SCOPE_ODONTOLOGO");

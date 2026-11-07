@@ -87,7 +87,7 @@ class UsuarioServiceTest {
     @Test
     void crearUsuario_conCorreoEnMayusculas_normalizaAntesDeGuardar() {
         pe.edu.dentalcite.usuario.api.dto.UsuarioRequestDTO req = new pe.edu.dentalcite.usuario.api.dto.UsuarioRequestDTO();
-        req.setNombre("Persona de Prueba"); // HU-04: la cuenta lleva nombre
+        req.setNombre("Persona de Prueba"); // La cuenta lleva nombre
         req.setCorreo("Nuevo.Admin@Dentalcite.COM");
         req.setRol("ADMINISTRADOR");
 
@@ -103,7 +103,7 @@ class UsuarioServiceTest {
 
     @Test
     void crearUsuario_sinPasswordProvisional_devuelveLaGenerada() {
-        // HU-04: la cuenta se crea «con correo, nombre y uno de los cuatro roles» y
+        // La cuenta se crea «con correo, nombre y uno de los cuatro roles» y
         // «podrá iniciar sesión». La generada solo existe en claro en la respuesta
         // del alta; sin devolverla, la cuenta nacía inaccesible para siempre.
         pe.edu.dentalcite.usuario.api.dto.UsuarioRequestDTO req = new pe.edu.dentalcite.usuario.api.dto.UsuarioRequestDTO();
@@ -155,7 +155,7 @@ class UsuarioServiceTest {
 
     @Test
     void crearUsuario_conRolOdontologoYDocumento_creaSuFichaYLaVincula() {
-        // RF-10 y RN-11: sin ficha, esta cuenta no puede llegar a registrarse como
+        // Sin ficha, esta cuenta no puede llegar a registrarse como
         // odontólogo ni resolver las operaciones marcadas «propio» de la Tabla 10.
         when(usuarioRepository.existsByCorreo("alta@dentalcite.com")).thenReturn(false);
         when(fichaRepository.findByTipoDocumentoAndDocumento("DNI", "40123456")).thenReturn(Optional.empty());
@@ -205,7 +205,7 @@ class UsuarioServiceTest {
 
     @Test
     void crearUsuario_conFichaExistenteSinCuenta_laVinculaSinDuplicarla() {
-        // RN-10: la persona puede ser ya paciente de la clínica; su historia no se
+        // La persona puede ser ya paciente de la clínica; su historia no se
         // duplica, se adopta.
         UUID fichaId = UUID.randomUUID();
         pe.edu.dentalcite.ficha.domain.Ficha existente = pe.edu.dentalcite.ficha.domain.Ficha.builder()
@@ -225,7 +225,7 @@ class UsuarioServiceTest {
 
     @Test
     void crearUsuario_conFichaQueYaTieneCuenta_arrojaIllegalStateException() {
-        // RN-11: una ficha admite como máximo una cuenta.
+        // Una ficha admite como máximo una cuenta.
         UUID fichaId = UUID.randomUUID();
         pe.edu.dentalcite.ficha.domain.Ficha existente = pe.edu.dentalcite.ficha.domain.Ficha.builder()
                 .id(fichaId).tipoDocumento("DNI").documento("40123456").numeroHistoria("HC-00007").build();
@@ -236,7 +236,7 @@ class UsuarioServiceTest {
 
         IllegalStateException ex = assertThrows(IllegalStateException.class,
                 () -> usuarioService.crearUsuario(altaDePersonal("ODONTOLOGO", "40123456")));
-        assertTrue(ex.getMessage().contains("RN-11"));
+        assertTrue(ex.getMessage().contains("ya tiene una cuenta asociada"));
         verify(usuarioRepository, never()).save(any());
     }
 
@@ -293,9 +293,9 @@ class UsuarioServiceTest {
 
     @Test
     void asignarPasswordProvisional_levantaElBloqueoPorIntentosFallidos() {
-        // HU-04: «podrá entrar con ella». El caso típico es el de quien perdió la
+        // «podrá entrar con ella». El caso típico es el de quien perdió la
         // contraseña y la falló tres veces, así que la cuenta llega bloqueada por
-        // RNF-05 y la clave nueva chocaría con un 423.
+        // intentos fallidos y la clave nueva chocaría con un 423.
         when(usuarioRepository.findById(usuarioId)).thenReturn(Optional.of(usuario));
         when(passwordEncoder.encode("temporal")).thenReturn("hashTemporal");
 
@@ -308,7 +308,7 @@ class UsuarioServiceTest {
     void reemplazarUsuario_conAmbosCampos_reemplazaTodoElRecurso() {
         // Arrange: PUT debe fijar ambos campos, incluso 'activo' aunque no cambie.
         pe.edu.dentalcite.usuario.api.dto.UsuarioReplaceRequestDTO req = new pe.edu.dentalcite.usuario.api.dto.UsuarioReplaceRequestDTO();
-        req.setNombre("Persona de Prueba"); // HU-04: la cuenta lleva nombre
+        req.setNombre("Persona de Prueba"); // La cuenta lleva nombre
         req.setRol("ADMINISTRADOR");
         req.setActivo(true); // mismo valor que ya tenía 'usuario' (true)
 
@@ -328,7 +328,7 @@ class UsuarioServiceTest {
     void reemplazarUsuario_conIdInvalido_arrojaResourceNotFound() {
         // Arrange
         pe.edu.dentalcite.usuario.api.dto.UsuarioReplaceRequestDTO req = new pe.edu.dentalcite.usuario.api.dto.UsuarioReplaceRequestDTO();
-        req.setNombre("Persona de Prueba"); // HU-04: la cuenta lleva nombre
+        req.setNombre("Persona de Prueba"); // La cuenta lleva nombre
         req.setRol("ADMINISTRADOR");
         req.setActivo(true);
         when(usuarioRepository.findById(usuarioId)).thenReturn(Optional.empty());

@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * HU-03: «recibiré un token de ocho horas que transporta mi rol» (RF-02).
+ * «recibiré un token de ocho horas que transporta mi rol».
  * El token se decodifica de verdad en lugar de inspeccionar la cadena a mano.
  */
 class JwtServiceTest {
@@ -67,7 +67,7 @@ class JwtServiceTest {
         var jwt = jwtDecoder.decode(jwtService.generateToken(u));
 
         // El subject es el UUID del usuario, no su correo: de ahí depende toda la
-        // resolución de propiedad del dato (HU-05).
+        // resolución de propiedad del dato.
         assertEquals(u.getId().toString(), jwt.getSubject());
         assertEquals("ADMINISTRADOR", jwt.getClaimAsString("rol"));
         assertEquals(Boolean.TRUE, jwt.getClaim("requiere_cambio_password"));

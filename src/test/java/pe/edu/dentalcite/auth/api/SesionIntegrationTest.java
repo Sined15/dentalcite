@@ -26,8 +26,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * Ciclo de vida de la sesión con tokens JWT reales, a través de toda la cadena de
- * filtros. Cubre HU-03 (RF-03, «cerrar la sesión invalidando el token en curso») y
- * el filtro de contraseña provisional de HU-04.
+ * filtros. Cubre «cerrar la sesión invalidando el token en curso» y
+ * el filtro de contraseña provisional.
  *
  * <p>Deliberadamente <strong>sin</strong> {@code @Transactional}: la invalidación
  * de la caché de vigencia se engancha al commit, de modo que envolver el test en
@@ -89,8 +89,8 @@ class SesionIntegrationTest {
 
     @Test
     void logout_invalidaElTokenEnLaPeticionSiguiente() throws Exception {
-        // HU-03: «Dado que cierro sesión, cuando reutilice el token anterior,
-        // entonces recibiré 401 aunque no hayan pasado las ocho horas.» (RF-03)
+        // «Dado que cierro sesión, cuando reutilice el token anterior,
+        // entonces recibiré 401 aunque no hayan pasado las ocho horas.»
         Usuario usuario = crearCuenta("PACIENTE", false);
         String token = jwtService.generateToken(usuario);
 
@@ -128,7 +128,7 @@ class SesionIntegrationTest {
 
     @Test
     void desactivarLaCuenta_invalidaSuTokenEnLaPeticionSiguiente() throws Exception {
-        // HU-04: «cuando la desactive […] su token dejará de ser aceptado en la
+        // «cuando la desactive […] su token dejará de ser aceptado en la
         // petición siguiente, sin esperar a que caduque.»
         Usuario admin = crearCuenta("ADMINISTRADOR", false);
         Usuario victima = crearCuenta("RECEPCIONISTA", false);
@@ -158,7 +158,7 @@ class SesionIntegrationTest {
 
     @Test
     void passwordProvisional_bloqueaCualquierOperacionSalvoElCambioDeContrasena() throws Exception {
-        // HU-04: «podrá entrar con ella y el sistema le exigirá cambiarla antes de operar.»
+        // «podrá entrar con ella y el sistema le exigirá cambiarla antes de operar.»
         Usuario usuario = crearCuenta("RECEPCIONISTA", true);
         String token = jwtService.generateToken(usuario);
 
@@ -183,7 +183,7 @@ class SesionIntegrationTest {
                 .content("{\"passwordActual\": \"Password123\", \"nuevoPassword\": \"NuevaClave456\"}"))
                 .andExpect(status().isNoContent());
 
-        // Y el cambio expulsa las sesiones previas (RF-04).
+        // Y el cambio expulsa las sesiones previas.
         mockMvc.perform(get("/api/v1/usuarios/me").header("Authorization", bearer(token)))
                 .andExpect(status().isUnauthorized());
     }

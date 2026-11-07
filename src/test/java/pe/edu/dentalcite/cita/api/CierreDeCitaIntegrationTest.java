@@ -55,11 +55,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * HU-16 de extremo a extremo: «dejar constancia de si el paciente vino o no».
+ * El cierre de la cita de extremo a extremo: «dejar constancia de si el paciente vino o no».
  *
  * <p>Las citas se siembran directamente en la base, como en
  * {@link CitasDelPacienteIntegrationTest} y por la misma razón: lo que hay que
- * cerrar es una cita <em>ya vencida</em>, y RN-05 impide reservarla.
+ * cerrar es una cita <em>ya vencida</em>, y la ventana de reserva impide reservarla.
  *
  * <p>Hay dos odontólogos porque la mitad de los criterios de esta historia
  * hablan de «la propia»: con uno solo no se puede distinguir el 403 del acierto.
@@ -210,7 +210,7 @@ class CierreDeCitaIntegrationTest {
     }
 
     // ------------------------------------------------------------------
-    // Criterios 1 y 2 · las dos transiciones, con su trazabilidad (RN-09)
+    // Criterios 1 y 2 · las dos transiciones, con su trazabilidad
     // ------------------------------------------------------------------
 
     @Test
@@ -331,7 +331,7 @@ class CierreDeCitaIntegrationTest {
     }
 
     // ------------------------------------------------------------------
-    // Criterio 5 · RNF-04
+    // Criterio 5
     // ------------------------------------------------------------------
 
     @Test
@@ -368,7 +368,7 @@ class CierreDeCitaIntegrationTest {
     }
 
     // ------------------------------------------------------------------
-    // Criterio 4 · el listado de pendientes de cierre (RF-22)
+    // Criterio 4 · el listado de pendientes de cierre
     // ------------------------------------------------------------------
 
     /**

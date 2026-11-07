@@ -174,7 +174,7 @@ public class CitaConsultaService {
         String normalizado = estado.trim().toUpperCase();
         if (!ESTADOS.contains(normalizado)) {
             throw new IllegalArgumentException("Estado no valido: " + estado
-                    + ". Los estados son " + String.join(", ", ESTADOS) + " (RN-09).");
+                    + ". Los estados son " + String.join(", ", ESTADOS) + ".");
         }
         return normalizado;
     }
@@ -190,7 +190,7 @@ public class CitaConsultaService {
                 .zonaHoraria(zona.getId())
                 .estado(cita.getEstado())
                 .motivoCancelacion(cita.getMotivoCancelacion())
-                // RN-06, calculada una sola vez y en un solo sitio (HU-15).
+                // La ventana de cancelación, calculada una sola vez y en un solo sitio.
                 .cancelablePorPaciente(ventana.puedeCancelarElPaciente(cita, OffsetDateTime.now(zona)))
                 .paciente(paciente(cita.getFicha()))
                 .odontologo(referencia(cita.getOdontologo().getId(),

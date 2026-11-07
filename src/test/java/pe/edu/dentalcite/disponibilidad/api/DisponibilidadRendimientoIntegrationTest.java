@@ -45,7 +45,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * RNF-01: «la consulta de disponibilidad para un rango de catorce días responderá
+ * «la consulta de disponibilidad para un rango de catorce días responderá
  * con p95 ≤ 1,5 s sobre la agenda de siete odontólogos con ocupación del 70 % y
  * caché fría».
  *
@@ -164,12 +164,12 @@ class DisponibilidadRendimientoIntegrationTest {
 
     /**
      * Llena la agenda al 70 % de la <strong>capacidad de la clínica</strong>, que
-     * es lo que RNF-01 mide: no el 70 % de la jornada de cada odontólogo.
+     * es lo que se mide: no el 70 % de la jornada de cada odontólogo.
      *
      * <p>La diferencia no es cosmética: ocupar a cada odontólogo el 70 % de sus
      * dieciséis medias horas puede pedir más citas simultáneas que consultorios
-     * tiene la clínica, que es un escenario imposible y viola RN-02. Antes pasaba
-     * inadvertido porque nada lo comprobaba; desde HU-10 lo rechaza la restricción
+     * tiene la clínica, que es un escenario imposible y rompe el reparto de consultorios. Antes pasaba
+     * inadvertido porque nada lo comprobaba; ahora lo rechaza la restricción
      * de exclusión de la base, que es exactamente su trabajo.
      *
      * <p>Se llenan once de las dieciséis franjas con todos los consultorios
@@ -253,7 +253,7 @@ class DisponibilidadRendimientoIntegrationTest {
         long p95 = muestras.get((int) Math.ceil(MEDICIONES * 0.95) - 1);
         long mediana = muestras.get(MEDICIONES / 2);
 
-        // Queda en el log: las cifras de cada Sprint se publican aunque no sostengan
+        // Queda en el log: las cifras se publican aunque no sostengan
         // un techo de degradación, que el plan retiró por no ser verificable entre
         // máquinas distintas.
         log.info("RNF-01 · disponibilidad {} de {} dias, {} odontologos, cache fria: mediana {} ms, p95 {} ms (umbral {} ms)",

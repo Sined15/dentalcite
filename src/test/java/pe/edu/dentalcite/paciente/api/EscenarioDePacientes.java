@@ -23,12 +23,12 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Siembra el escenario que comparten las dos pruebas de HU-13: dos pacientes,
+ * Siembra el escenario que comparten las dos pruebas de búsqueda y ficha: dos pacientes,
  * dos odontólogos y las citas que los relacionan.
  *
  * <p>La búsqueda y la ficha son dos criterios distintos y por eso son dos
  * clases de prueba, pero necesitan exactamente el mismo montaje. Se comparte
- * aquí por lo mismo que {@code SembradorDeAgenda} en HU-10: dos copias de cien
+ * aquí por lo mismo que {@code SembradorDeAgenda}: dos copias de cien
  * líneas de siembra se desincronizan.
  *
  * <p>Lo que el escenario tiene que poder distinguir:

@@ -82,7 +82,7 @@ class HorarioControllerIntegrationTest {
 
     /**
      * Crea una ficha, su cuenta de rol ODONTOLOGO y el registro de odontólogo que
-     * las une, tal como exige RN-11, y devuelve el par (idUsuario, idOdontologo).
+     * las une, tal como debe ser, y devuelve el par (idUsuario, idOdontologo).
      */
     private UUID[] sembrarOdontologo() {
         String sufijo = sufijo();
@@ -148,8 +148,8 @@ class HorarioControllerIntegrationTest {
         UUID[] duenio = sembrarOdontologo();
         UUID[] intruso = sembrarOdontologo();
 
-        // HU-07: «Dado que soy ODONTOLOGO, cuando modifique el horario de otro
-        // odontólogo, entonces recibiré 403» (RNF-04).
+        // «Dado que soy ODONTOLOGO, cuando modifique el horario de otro
+        // odontólogo, entonces recibiré 403».
         mockMvc.perform(post("/api/v1/odontologos/" + duenio[1] + "/horarios")
                 .with(user(intruso[0].toString())
                         .authorities(new SimpleGrantedAuthority("SCOPE_ODONTOLOGO")))
@@ -173,7 +173,7 @@ class HorarioControllerIntegrationTest {
     @Test
     @WithMockUser(authorities = "SCOPE_ADMINISTRADOR")
     void declararConsultarYReemplazarUnTramo_recorreElCicloCompleto() throws Exception {
-        // HU-07, primer criterio: «Dado que defino los lunes de 09:00 a 13:00,
+        // Primer criterio: «Dado que defino los lunes de 09:00 a 13:00,
         // cuando consulte el horario declarado de ese odontólogo, entonces el tramo
         // constará para el lunes». Los tres verbos serializan la respuesta, que es
         // justo donde reventaba al devolver la entidad.
@@ -220,7 +220,7 @@ class HorarioControllerIntegrationTest {
     @Test
     @WithMockUser(authorities = "SCOPE_ADMINISTRADOR")
     void crearHorario_conTramoSolapado_retorna409() throws Exception {
-        // HU-07: «todo tramo nuevo que se solape con él será rechazado con 409» (RN-03).
+        // «todo tramo nuevo que se solape con él será rechazado con 409».
         UUID odontologoId = sembrarOdontologo()[1];
         String base = "/api/v1/odontologos/" + odontologoId + "/horarios";
 

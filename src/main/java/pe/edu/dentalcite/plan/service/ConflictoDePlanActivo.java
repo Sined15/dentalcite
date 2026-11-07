@@ -5,7 +5,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import java.util.Locale;
 
 /**
- * Reconoce el choque contra el índice único parcial de RN-13 (HU-17).
+ * Reconoce el choque contra el índice único parcial de los planes activos.
  *
  * <p>Hermano menor de {@code cita.service.ConflictoDeSolape} y por el mismo
  * motivo: el nombre de la restricción es una cadena mágica atada a una
@@ -20,7 +20,7 @@ import java.util.Locale;
  * hacer.
  *
  * <p>Se mira el mensaje además del {@code ConstraintViolationException} de
- * Hibernate por lo aprendido en HU-10: Hibernate no siempre rellena el nombre de
+ * Hibernate por lo aprendido con las citas: Hibernate no siempre rellena el nombre de
  * la restricción, y el texto de PostgreSQL sí lo trae.
  */
 public final class ConflictoDePlanActivo {

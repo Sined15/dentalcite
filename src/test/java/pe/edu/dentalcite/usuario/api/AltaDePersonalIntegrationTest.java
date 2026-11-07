@@ -26,7 +26,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * HU-04, RF-04: el alta de personal por el administrador, hasta el primer inicio
+ * El alta de personal por el administrador, hasta el primer inicio
  * de sesión de la cuenta creada. El criterio no termina en el 201 —«quedará
  * activa y <em>podrá iniciar sesión</em> con los permisos de ese rol»—, y ese
  * segundo tramo no se estaba comprobando: la contraseña generada se hasheaba y no
@@ -116,7 +116,7 @@ class AltaDePersonalIntegrationTest {
     @Test
     @WithMockUser(authorities = "SCOPE_ADMINISTRADOR")
     void altaDeOdontologo_encadenaConSuRegistroYConLaDeclaracionDeSuHorario() throws Exception {
-        // HU-06 / RN-11: «cuando lo vincule a una cuenta de rol ODONTOLOGO, esa
+        // «cuando lo vincule a una cuenta de rol ODONTOLOGO, esa
         // cuenta resolverá a su identificador y podrá ejercer las operaciones
         // marcadas “propio”». La cadena entera era inalcanzable por API: el alta
         // creaba cuentas sin ficha, no hay endpoint de fichas, y sin ficha
@@ -137,7 +137,7 @@ class AltaDePersonalIntegrationTest {
         String fichaId = cuenta.get("fichaId").asText();
         String provisional = cuenta.get("passwordProvisional").asText();
 
-        // 2. Registro de odontólogo contra esa ficha (RF-10).
+        // 2. Registro de odontólogo contra esa ficha.
         String especialidadId = objectMapper.readTree(mockMvc.perform(get("/api/v1/especialidades"))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString())
@@ -191,9 +191,9 @@ class AltaDePersonalIntegrationTest {
     @Test
     @WithMockUser(authorities = "SCOPE_ADMINISTRADOR")
     void contrasenaProvisional_levantaElBloqueoPorIntentosFallidos() throws Exception {
-        // HU-04: «Dado un usuario que perdió su contraseña, cuando le asigne una
+        // «Dado un usuario que perdió su contraseña, cuando le asigne una
         // provisional, entonces podrá entrar con ella». Es justo el usuario que la
-        // ha fallado tres veces, así que llega con el bloqueo de RNF-05 puesto.
+        // ha fallado tres veces, así que llega con el bloqueo por intentos puesto.
         String correo = correoNuevo();
         JsonNode creada = objectMapper.readTree(crearCuenta(correo, "RECEPCIONISTA", "olvidada123"));
         String id = creada.get("id").asText();
@@ -214,7 +214,7 @@ class AltaDePersonalIntegrationTest {
     }
 
     /**
-     * F-06 / HU-04: mientras el token exija cambiar la contraseña provisional,
+     * F-06: mientras el token exija cambiar la contraseña provisional,
      * {@code PasswordFilter} cierra la API salvo el propio cambio de contraseña.
      * El cuerpo de ese 403 no se estaba comprobando, y era el único error de la
      * API con forma propia —un {@code {"error": ...}} escrito a mano— y sin

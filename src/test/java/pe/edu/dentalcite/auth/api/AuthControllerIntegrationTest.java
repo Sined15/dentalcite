@@ -89,9 +89,9 @@ public class AuthControllerIntegrationTest {
 
     @Test
     void registrar_almacenaLaContrasenaComoHashBcryptDeCoste12() throws Exception {
-        // HU-02: «Dado cualquier registro aceptado, cuando se inspeccione la base
+        // «Dado cualquier registro aceptado, cuando se inspeccione la base
         // de datos, entonces la contraseña estará almacenada como hash BCrypt de
-        // coste 12» (RNF-03). El coste solo constaba en la configuración del
+        // coste 12». El coste solo constaba en la configuración del
         // codificador: nada impedía bajarlo sin que ninguna prueba se enterase.
         String correo = "hash@dentalcite.com";
         String enClaro = "mipassword123";
@@ -188,7 +188,7 @@ public class AuthControllerIntegrationTest {
 
     @Test
     void registrar_almacenaElConsentimientoConSuFechaYSuVersion() throws Exception {
-        // RNF-06: «Cada alta registrara el consentimiento informado con su fecha y
+        // «Cada alta registrara el consentimiento informado con su fecha y
         // la version del texto». Hasta ahora los tests fijaban el campo en la
         // peticion pero nadie comprobaba que la fila quedara escrita.
         RegistroRequest request = new RegistroRequest();
@@ -224,7 +224,7 @@ public class AuthControllerIntegrationTest {
 
     @Test
     void registrar_sinAceptarElConsentimiento_noCreaNiCuentaNiConsentimiento() throws Exception {
-        // RNF-06: «cuando envie el formulario, entonces recibire 400 y no se creara
+        // «cuando envie el formulario, entonces recibire 400 y no se creara
         // el registro».
         long consentimientosAntes = consentimientoRepository.count();
 

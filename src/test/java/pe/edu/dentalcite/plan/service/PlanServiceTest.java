@@ -61,7 +61,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Las reglas de HU-17, una por prueba. RN-13 la garantiza el índice de la base,
+ * Las reglas de los planes, una por prueba. Que no haya dos activos lo garantiza el índice de la base,
  * así que aquí se fija lo que el servicio hace con su choque; que el índice
  * exista y muerda lo comprueba {@code PlanDeTratamientoIntegrationTest}.
  */
@@ -214,8 +214,8 @@ class PlanServiceTest {
 
     @Test
     void crear_numeraLasSesionesDesdeUnoYSinHuecos() {
-        // HU-18 enlazara cada cita atendida a «la primera sesion pendiente en
-        // orden» (RN-15): sin numeracion contigua no hay tal orden.
+        // El enlace llevara cada cita atendida a «la primera sesion pendiente en
+        // orden»: sin numeracion contigua no hay tal orden.
         todoEnOrden();
 
         List<Integer> numeros = servicio.crear(peticion(4)).getSesiones().stream()
@@ -244,7 +244,7 @@ class PlanServiceTest {
     }
 
     // ------------------------------------------------------------------
-    // Criterio 2 · RN-13, garantizada por el indice
+    // Criterio 2, garantizada por el indice
     // ------------------------------------------------------------------
 
     @Test
@@ -259,7 +259,8 @@ class PlanServiceTest {
                 () -> servicio.crear(peticion(3)));
 
         assertTrue(ex.getMessage().contains("Ortodoncia"), ex.getMessage());
-        assertTrue(ex.getMessage().contains("RN-13"), ex.getMessage());
+        assertTrue(ex.getMessage().contains("Suspenda"), ex.getMessage());
+        assertFalse(ex.getMessage().contains("RN-"), ex.getMessage());
     }
 
     @Test
@@ -275,7 +276,7 @@ class PlanServiceTest {
 
     @Test
     void crear_conOtroFalloDeIntegridad_loPropaga() {
-        // No es el plan duplicado: no hay que disfrazarlo de conflicto de RN-13.
+        // No es el plan duplicado: no hay que disfrazarlo de conflicto de plan activo.
         todoEnOrden();
         doThrow(new DataIntegrityViolationException("otra cosa"))
                 .when(planRepository).saveAndFlush(any());
@@ -284,7 +285,7 @@ class PlanServiceTest {
     }
 
     // ------------------------------------------------------------------
-    // Criterio 3 · suspender conserva el registro (RN-12)
+    // Criterio 3 · suspender conserva el registro
     // ------------------------------------------------------------------
 
     @Test
@@ -297,7 +298,7 @@ class PlanServiceTest {
 
         assertFalse(respuesta.getActivo());
         assertEquals("El paciente se muda", respuesta.getMotivoSuspension());
-        // RN-12: nada se borra.
+        // Nada se borra.
         verify(planRepository, never()).delete(any());
         verify(planRepository, never()).deleteById(any());
     }
@@ -593,7 +594,7 @@ class PlanServiceTest {
     }
 
     // ------------------------------------------------------------------
-    // Criterio 4 y el resto de RNF-04
+    // Criterio 4 y el resto de la autorización
     // ------------------------------------------------------------------
 
     @Test
@@ -612,7 +613,7 @@ class PlanServiceTest {
     @Test
     void crear_comoOdontologoIndicandoSuPropioRegistro_tambienLanzaForbidden() {
         // Aceptarlo cuando coincide convertiria la respuesta en un oraculo para
-        // averiguar identificadores ajenos, como en HU-14.
+        // averiguar identificadores ajenos, como en la reserva.
         todoEnOrden();
         PlanRequestDTO propio = peticion(3);
         propio.setOdontologoId(luis.getId());
@@ -708,7 +709,7 @@ class PlanServiceTest {
     }
 
     // ------------------------------------------------------------------
-    // RNF-06 · el vinculo con el paciente
+    // El vinculo con el paciente
     // ------------------------------------------------------------------
 
     @Test

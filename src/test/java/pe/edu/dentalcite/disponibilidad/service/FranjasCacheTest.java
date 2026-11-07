@@ -34,7 +34,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * RNF-12: la caché de franjas es una comodidad, no una dependencia. Redis caído
+ * La caché de franjas es una comodidad, no una dependencia. Redis caído
  * debe costar un recálculo y una advertencia en el log, nunca un error al cliente.
  */
 @ExtendWith(MockitoExtension.class)
@@ -148,7 +148,7 @@ class FranjasCacheTest {
     }
 
     // ------------------------------------------------------------------
-    // RNF-12: Redis detenido
+    // Redis detenido
     // ------------------------------------------------------------------
 
     @Test

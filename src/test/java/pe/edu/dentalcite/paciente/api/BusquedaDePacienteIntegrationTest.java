@@ -28,7 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Primer criterio de HU-13 (RF-07): «un término de búsqueda por documento,
+ * Primer criterio de la búsqueda: «un término de búsqueda por documento,
  * apellidos o número de historia, y resultados paginados», más las pruebas
  * negativas de autorización que la Definición de Terminado exige.
  */
@@ -121,7 +121,7 @@ class BusquedaDePacienteIntegrationTest {
     }
 
     /**
-     * RNF-06: el odontólogo solo busca entre las personas a las que ha atendido.
+     * El odontólogo solo busca entre las personas a las que ha atendido.
      * El paciente sin cuenta nunca ha tenido cita con nadie, así que no aparece
      * aunque el apellido coincida.
      */
@@ -146,7 +146,7 @@ class BusquedaDePacienteIntegrationTest {
                 .andExpect(jsonPath("$.content.length()").value(0));
     }
 
-    /** RF-07 da la búsqueda al «personal». El paciente no busca pacientes. */
+    /** La búsqueda es del «personal». El paciente no busca pacientes. */
     @Test
     @WithMockUser(authorities = "SCOPE_PACIENTE")
     void buscar_comoPaciente_devuelve403() throws Exception {

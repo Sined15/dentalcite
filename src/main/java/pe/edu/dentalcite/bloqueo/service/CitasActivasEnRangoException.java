@@ -12,7 +12,7 @@ public class CitasActivasEnRangoException extends RuntimeException {
 
     public CitasActivasEnRangoException(List<CitaAfectadaDTO> citasActivas) {
         super("El rango alcanza " + citasActivas.size()
-                + " cita(s) activa(s): cancélelas con motivo antes de aplicar el bloqueo (RN-03).");
+                + " cita(s) activa(s): cancélelas con motivo antes de aplicar el bloqueo.");
         this.citasActivas = citasActivas;
     }
 }

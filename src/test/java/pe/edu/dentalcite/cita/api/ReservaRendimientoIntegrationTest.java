@@ -55,17 +55,17 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 /**
- * RNF-02: «la reserva de cita, <strong>la consulta de citas</strong> y la consulta
+ * «la reserva de cita, <strong>la consulta de citas</strong> y la consulta
  * de ficha responderán con p95 ≤ 1 s bajo diez usuarios concurrentes». Aquí se
  * miden las dos primeras; la ficha, y la búsqueda que la precede, las mide
- * {@code paciente/api/PacienteRendimientoIntegrationTest} desde HU-13.
+ * {@code paciente/api/PacienteRendimientoIntegrationTest}.
  *
  * <p>Diez pacientes distintos reservan a la vez, cada uno sobre <em>su propia</em>
  * franja. Mide caudal, no exclusión: que dos reservas simultáneas sobre la
- * <em>misma</em> franja produzcan una sola cita es HU-10, y lo comprueban
+ * <em>misma</em> franja produzcan una sola cita es la exclusión mutua, y lo comprueban
  * {@code ExclusionMutuaIntegrationTest} y {@code ExclusionSinRedisIntegrationTest}.
  *
- * <p>Como la de RNF-01, no corre en cada construcción: sembrar diez agendas y
+ * <p>Como la de disponibilidad, no corre en cada construcción: sembrar diez agendas y
  * medir alarga la build y una máquina cargada la volvería intermitente.
  * {@code ./mvnw verify "-Dperf=true"} la activa cuando se quiere la evidencia.
  */
@@ -198,10 +198,10 @@ class ReservaRendimientoIntegrationTest {
     /**
      * Calienta el camino completo sin consumir franjas ni cuota: se pide una hora
      * fuera del horario declarado, que recorre autenticación, ficha, catálogo,
-     * RN-05, RN-07 y el motor, y muere en el 409 justo antes del INSERT.
+     * la ventana, el tope y el motor, y muere en el 409 justo antes del INSERT.
      *
      * <p>Sin esto se mediría el arranque en frío del JVM —cadena de filtros,
-     * planes de Hibernate, serializadores— y no el tiempo de respuesta que RNF-02
+     * planes de Hibernate, serializadores— y no el tiempo de respuesta que se
      * fija como «límite de espera aceptable en un mostrador», que es de régimen
      * permanente.
      */
@@ -277,7 +277,7 @@ class ReservaRendimientoIntegrationTest {
     }
 
     /**
-     * RNF-02 sobre la consulta de citas (HU-11 · RF-18): diez recepcionistas
+     * El rendimiento de la consulta de citas: diez recepcionistas
      * mirando la agenda del día a la vez.
      *
      * <p>Es la mitad que más fácil se degrada: la reserva toca una fila y esta

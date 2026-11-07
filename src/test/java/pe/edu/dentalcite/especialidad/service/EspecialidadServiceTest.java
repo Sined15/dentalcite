@@ -138,7 +138,7 @@ class EspecialidadServiceTest {
 
     @Test
     void darDeBajaEspecialidad_conTratamientosActivos_arrojaConflicto() {
-        // RN-08: un tratamiento vigente exige una especialidad vigente.
+        // Un tratamiento vigente exige una especialidad vigente.
         UUID id = UUID.randomUUID();
         Especialidad especialidad = Especialidad.builder().id(id).nombre("ORTODONCIA").activo(true).build();
 

@@ -18,9 +18,9 @@ public interface OdontologoRepository extends JpaRepository<Odontologo, UUID> {
     boolean existsByFichaId(UUID fichaId);
 
     /**
-     * El registro de odontólogo de una cuenta, por la ficha que RN-11 comparte
+     * El registro de odontólogo de una cuenta, por la ficha que comparten
      * entre ambos. Es el camino de «quién soy» a «qué odontólogo soy», y lo usa
-     * HU-17 para saber a nombre de quién se planifica.
+     * el plan de tratamiento para saber a nombre de quién se planifica.
      */
     Optional<Odontologo> findByFichaId(UUID fichaId);
     
@@ -31,7 +31,7 @@ public interface OdontologoRepository extends JpaRepository<Odontologo, UUID> {
     boolean hasCitasActivas(@Param("id") UUID id);
 
     /**
-     * RN-08: candidatos de «cualquier odontólogo». Solo los activos que poseen la
+     * Candidatos de «cualquier odontólogo». Solo los activos que poseen la
      * especialidad que el tratamiento exige.
      */
     @Query("""
@@ -48,7 +48,7 @@ public interface OdontologoRepository extends JpaRepository<Odontologo, UUID> {
     Optional<Odontologo> findConEspecialidadesById(UUID id);
 
     /**
-     * HU-06 (v4): el equipo, tal como se presenta al visitante. Solo los activos
+     * El equipo, tal como se presenta al visitante. Solo los activos
      * y sin la ficha en el grafo: el DTO público no la expone.
      */
     @EntityGraph(attributePaths = {"especialidades"})

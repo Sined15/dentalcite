@@ -106,7 +106,7 @@ class EspecialidadControllerIntegrationTest {
     @Test
     @WithMockUser(authorities = "SCOPE_PACIENTE")
     void actualizarEspecialidad_conRolPaciente_retornaForbidden() throws Exception {
-        // RNF-04: la escritura sobre el catálogo es solo del ADMINISTRADOR. Antes de
+        // La escritura sobre el catálogo es solo del ADMINISTRADOR. Antes de
         // restringir todos los métodos, PUT caía en `anyRequest().authenticated()`.
         mockMvc.perform(put("/api/v1/especialidades/" + UUID.randomUUID())
                 .contentType(MediaType.APPLICATION_JSON)
@@ -156,7 +156,7 @@ class EspecialidadControllerIntegrationTest {
      * <p>Con la revisión v4 eso dejó de ser cosmético. El nombre se lee bajo cada
      * imagen de la galería pública, y {@code V20} y {@code V21} siembran y
      * enlazan las especialidades <strong>por nombre</strong>: renombrar una
-     * rompía la semilla y, con ella, el guardián de HU-01.
+     * rompía la semilla y, con ella, el guardián del entorno reproducible.
      */
     @Test
     @WithMockUser(authorities = "SCOPE_ADMINISTRADOR")

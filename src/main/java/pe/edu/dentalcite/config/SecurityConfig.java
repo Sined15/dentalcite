@@ -53,7 +53,7 @@ public class SecurityConfig {
 
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder(12); // RNF-03: Coste 12
+        return new BCryptPasswordEncoder(12); // Coste 12
     }
 
     @Bean

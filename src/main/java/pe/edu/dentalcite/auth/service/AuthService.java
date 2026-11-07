@@ -62,7 +62,7 @@ public class AuthService {
 
         if (fichaOpt.isPresent()) {
             ficha = fichaOpt.get();
-            // RN-11: una ficha admite como máximo una cuenta
+            // Una ficha admite como máximo una cuenta
             final UUID targetFichaId = ficha.getId();
             boolean hasUser = usuarioRepository.existsByFichaId(targetFichaId);
 

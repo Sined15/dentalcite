@@ -138,7 +138,7 @@ class TratamientoControllerIntegrationTest {
     @Test
     @WithMockUser(authorities = "SCOPE_ADMINISTRADOR")
     void actualizarTratamiento_conDuracionNoMultiploDe15_retorna400() throws Exception {
-        // RN-04 se aplica igual al actualizar que al crear.
+        // La regla de duración se aplica igual al actualizar que al crear.
         TratamientoRequestDTO req = new TratamientoRequestDTO();
         req.setCodigo("TRAT-RN04");
         req.setNombre("Limpieza");
@@ -154,7 +154,7 @@ class TratamientoControllerIntegrationTest {
     @Test
     @WithMockUser(authorities = "SCOPE_PACIENTE")
     void actualizarTratamiento_conRolPaciente_retornaForbidden() throws Exception {
-        // RNF-04: antes de restringir todos los métodos, PUT quedaba abierto a
+        // Antes de restringir todos los métodos, PUT quedaba abierto a
         // cualquier rol autenticado.
         TratamientoRequestDTO req = new TratamientoRequestDTO();
         req.setCodigo("TRAT-99");
@@ -200,7 +200,7 @@ class TratamientoControllerIntegrationTest {
 
     @Test
     void restriccionDeIntegridad_rechazaUnaDuracionQueNoEsMultiploDeQuince() {
-        // RN-04: la regla se implementa «en el servicio de disponibilidad y
+        // La regla se implementa «en el servicio de disponibilidad y
         // validacion en la base de datos». Hasta V10 la base solo comprobaba el
         // rango, de modo que una escritura fuera del servicio podia dejar 20.
         assertThrows(DataIntegrityViolationException.class, () -> insertarDirectamente(20));

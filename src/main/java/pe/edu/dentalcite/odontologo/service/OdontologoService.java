@@ -53,23 +53,23 @@ public class OdontologoService {
         }
 
         if (odontologoRepository.existsByFichaId(request.getFichaId())) {
-            throw new IllegalStateException("Esta ficha de usuario ya está asignada a otro odontólogo (RN-11).");
+            throw new IllegalStateException("Esta ficha de usuario ya está asignada a otro odontólogo.");
         }
 
         Ficha ficha = fichaRepository.findById(request.getFichaId())
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha de usuario no encontrada."));
 
-        // RF-10 / RN-11: el odontólogo se vincula a una única cuenta *de rol
+        // El odontólogo se vincula a una única cuenta *de rol
         // ODONTOLOGO*. Sin esta comprobación se podía registrar un odontólogo contra
         // la ficha de un paciente, o contra una ficha sin cuenta alguna, y esa cuenta
         // nunca resolvería a su identificador para las operaciones marcadas «propio».
         Usuario cuenta = usuarioRepository.findByFichaId(ficha.getId())
                 .orElseThrow(() -> new IllegalStateException(
-                        "La ficha no tiene una cuenta asociada: primero cree la cuenta de rol ODONTOLOGO (RN-11)."));
+                        "La ficha no tiene una cuenta asociada: primero cree la cuenta de rol ODONTOLOGO."));
 
         if (!ROL_ODONTOLOGO.equals(cuenta.getRol())) {
             throw new IllegalStateException(
-                    "La cuenta vinculada debe tener rol ODONTOLOGO, pero tiene " + cuenta.getRol() + " (RN-11).");
+                    "La cuenta vinculada debe tener rol ODONTOLOGO, pero tiene " + cuenta.getRol() + ".");
         }
 
         Set<Especialidad> especialidades = resolverEspecialidades(request.getEspecialidadesIds());
@@ -92,7 +92,7 @@ public class OdontologoService {
      * PUT: reemplaza el odontólogo completo (Tabla 10 concede {@code U} sobre el
      * catálogo clínico al administrador). Revalida la colegiatura y las
      * especialidades igual que el alta. No toca la marca de actividad —darlo de
-     * baja es {@link #darDeBajaOdontologo(UUID)}, que además comprueba RN-12—, en
+     * baja es {@link #darDeBajaOdontologo(UUID)}, que además comprueba que no tenga citas activas—, en
      * la misma línea que {@code TratamientoService.actualizarTratamiento}.
      */
     @Transactional
@@ -105,13 +105,13 @@ public class OdontologoService {
             throw new IllegalStateException("Ya existe un odontólogo con ese COP.");
         }
 
-        // RN-11: la ficha no es un dato descriptivo más. Repuntarla trasladaría a
+        // La ficha no es un dato descriptivo más. Repuntarla trasladaría a
         // otra persona la agenda del profesional y las operaciones marcadas
         // «propio», que resuelven precisamente por este vínculo. El reemplazo la
         // exige idéntica en vez de aceptar el cambio en silencio.
         if (!odontologo.getFicha().getId().equals(request.getFichaId())) {
             throw new IllegalStateException(
-                    "La ficha vinculada a un odontólogo no se puede cambiar (RN-11).");
+                    "La ficha vinculada a un odontólogo no se puede cambiar.");
         }
 
         odontologo.setCop(cop);
@@ -123,7 +123,7 @@ public class OdontologoService {
         return mapOdontologo(odontologoRepository.save(odontologo));
     }
 
-    /** RF-10: «con su colegiatura y especialidades»; todas deben existir. */
+    /** Las especialidades con que se registra al odontólogo: todas deben existir. */
     private Set<Especialidad> resolverEspecialidades(Set<UUID> especialidadesIds) {
         Set<Especialidad> especialidades = new HashSet<>(especialidadRepository.findAllById(especialidadesIds));
         if (especialidades.size() != especialidadesIds.size()) {
@@ -142,7 +142,7 @@ public class OdontologoService {
         }
 
         if (odontologoRepository.hasCitasActivas(id)) {
-            throw new IllegalStateException("No se puede dar de baja un odontólogo con citas activas (RN-12).");
+            throw new IllegalStateException("No se puede dar de baja un odontólogo con citas activas.");
         }
 
         odontologo.setActivo(false);

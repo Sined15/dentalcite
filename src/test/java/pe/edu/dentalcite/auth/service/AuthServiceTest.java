@@ -175,7 +175,7 @@ public class AuthServiceTest {
     @Test
     void login_fuerzaBruta_bloqueaAlTercerIntento() {
         LoginRequest loginReq = new LoginRequest("hacker@dentalcite.com", "incorrecta");
-        // RNF-05: PostgreSQL es la fuente de verdad del conteo; ya lleva 2 fallos.
+        // PostgreSQL es la fuente de verdad del conteo; ya lleva 2 fallos.
         Usuario usuario = Usuario.builder().correo("hacker@dentalcite.com").contrasenaHash("hash").activo(true)
                 .intentosFallidos(2).build();
 
@@ -199,7 +199,7 @@ public class AuthServiceTest {
 
     @Test
     void login_conBloqueoPersistidoYRedisCaido_siguebloqueando() {
-        // RNF-05: si Redis falla en la lectura, el bloqueo persistido en
+        // Si Redis falla en la lectura, el bloqueo persistido en
         // PostgreSQL debe seguir aplicándose (antes fallaba abierto).
         LoginRequest loginReq = new LoginRequest("bloqueado@dentalcite.com", "cualquiera");
         Usuario usuario = Usuario.builder().correo("bloqueado@dentalcite.com").contrasenaHash("hash").activo(true)
@@ -218,7 +218,7 @@ public class AuthServiceTest {
 
     @Test
     void login_conBloqueoCaducado_reiniciaElContadorYDevuelveLosTresIntentos() {
-        // RNF-05 concede tres intentos por ventana, no uno. La cuenta salió de un
+        // Se conceden tres intentos por ventana, no uno. La cuenta salió de un
         // bloqueo (contador al máximo, marca ya vencida): el primer fallo posterior
         // debe ser el primero de una ventana nueva —401— y no un re-bloqueo —423—.
         LoginRequest loginReq = new LoginRequest("caducado@dentalcite.com", "incorrecta");
@@ -243,7 +243,7 @@ public class AuthServiceTest {
 
     @Test
     void login_intentosFallidosConcurrentes_usaIncrementoAtomico() {
-        // RNF-05: el contador debe usar INCR atómico de Redis (no read-then-write),
+        // El contador debe usar INCR atómico de Redis (no read-then-write),
         // para que solicitudes concurrentes no pisen el valor leído entre sí.
         LoginRequest loginReq = new LoginRequest("concurrente@dentalcite.com", "incorrecta");
         Usuario usuario = Usuario.builder().correo("concurrente@dentalcite.com").contrasenaHash("hash").activo(true)
@@ -262,7 +262,7 @@ public class AuthServiceTest {
         verify(valueOperations, never()).set(eq("login_attempts:concurrente@dentalcite.com"), anyString(),
                 any(java.time.Duration.class));
         verify(redisTemplate, times(1)).expire(eq("login_attempts:concurrente@dentalcite.com"),
-                eq(java.time.Duration.ofMinutes(5))); // RNF-05: cinco minutos
+                eq(java.time.Duration.ofMinutes(5))); // Cinco minutos
     }
 
     @Test

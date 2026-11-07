@@ -80,7 +80,7 @@ class OdontologoControllerIntegrationTest {
         Especialidad esp = especialidadRepository.save(Especialidad.builder().id(UUID.randomUUID()).nombre("ESP-ODO-TEST").activo(true).build());
         Ficha ficha = fichaRepository.save(Ficha.builder().numeroHistoria("123456").documento("12345678").build());
 
-        // RN-11: el odontólogo se vincula a una cuenta *de rol ODONTOLOGO*; sin ella
+        // El odontólogo se vincula a una cuenta *de rol ODONTOLOGO*; sin ella
         // el registro se rechaza con 409.
         usuarioRepository.save(pe.edu.dentalcite.usuario.domain.Usuario.builder()
                 .nombre("Juan Perez")
@@ -106,7 +106,7 @@ class OdontologoControllerIntegrationTest {
     @Test
     @WithMockUser(authorities = "SCOPE_ADMINISTRADOR")
     void registrarOdontologo_conFichaSinCuentaOdontologo_retornaConflicto409() throws Exception {
-        // RN-11 / HU-06: «cuando lo vincule a una cuenta de rol ODONTOLOGO».
+        // «cuando lo vincule a una cuenta de rol ODONTOLOGO».
         Especialidad esp = especialidadRepository.save(
                 Especialidad.builder().id(UUID.randomUUID()).nombre("ESP-ODO-TEST-2").activo(true).build());
         Ficha ficha = fichaRepository.save(
@@ -137,7 +137,7 @@ class OdontologoControllerIntegrationTest {
     @WithMockUser(authorities = "SCOPE_ADMINISTRADOR")
     void actualizarOdontologo_conRolAdministrador_reemplazaColegiaturaYEspecialidades() throws Exception {
         // Tabla 10, U sobre el catálogo clínico. Las especialidades son las que
-        // RN-08 exigirá al asignarlo a un tratamiento, así que poder cambiarlas es
+        // Se exigirá al asignarlo a un tratamiento, así que poder cambiarlas es
         // el fondo de la operación.
         String sufijo = UUID.randomUUID().toString().substring(0, 8);
         Especialidad inicial = especialidadRepository.save(
@@ -190,7 +190,7 @@ class OdontologoControllerIntegrationTest {
     @Test
     @WithMockUser(authorities = "SCOPE_ODONTOLOGO")
     void actualizarOdontologo_conRolOdontologo_retornaForbidden() throws Exception {
-        // RNF-04: la escritura sobre el catálogo clínico es exclusiva del administrador.
+        // La escritura sobre el catálogo clínico es exclusiva del administrador.
         OdontologoRequestDTO req = new OdontologoRequestDTO();
         req.setCop("99999");
         req.setNombres("Test");

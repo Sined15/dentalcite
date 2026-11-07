@@ -49,7 +49,7 @@ import static org.springframework.security.test.web.servlet.setup.SecurityMockMv
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 /**
- * RNF-12: «prueba de concurrencia, <strong>repetida con Redis detenido</strong>».
+ * «prueba de concurrencia, <strong>repetida con Redis detenido</strong>».
  *
  * <p>Es la prueba que demuestra que Redis no es la barrera única. Sin él no hay
  * bloqueo distribuido ni caché de franjas: las cien peticiones llegan enteras a la
@@ -160,7 +160,7 @@ class ExclusionSinRedisIntegrationTest {
                 .filter(c -> c.getInicio().atZoneSameInstant(ZONA).toLocalTime().equals(hora))
                 .count();
 
-        // Lo que RNF-12 exige demostrar: la garantía está en la base, no en Redis.
+        // Lo que hay que demostrar: la garantía está en la base, no en Redis.
         assertEquals(1, creadas,
                 "sin Redis la restricción de exclusión sigue siendo la barrera; estados: " + estados);
         assertEquals(1, estados.stream().filter(e -> e == 201).count(),

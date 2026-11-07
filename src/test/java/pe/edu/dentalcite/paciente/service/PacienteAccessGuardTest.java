@@ -29,9 +29,9 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * RNF-06 y RF-08: quién puede leer la ficha de quién.
+ * Quién puede leer la ficha de quién.
  *
- * <p>Es la clase que decide el cuarto criterio de HU-13, y sus cuatro caminos
+ * <p>Es la clase que decide el cuarto criterio de la ficha, y sus cuatro caminos
  * son cuatro reglas distintas, no cuatro variantes de la misma: por eso se
  * prueban aquí, sin levantar el contexto, y no solo a través de HTTP.
  */
@@ -93,7 +93,7 @@ class PacienteAccessGuardTest {
     }
 
     /**
-     * El criterio 4 de HU-13. Una cita CANCELADA no cuenta, y quien lo decide es
+     * Una cita CANCELADA no cuenta, y quien lo decide es
      * la consulta: aquí basta con que devuelva false para exigir el 403.
      */
     @Test
@@ -156,7 +156,7 @@ class PacienteAccessGuardTest {
     /**
      * Una cuenta ODONTOLOGO sin ficha no resuelve a ningún registro. Devolver
      * {@code null} la trataría como recepción y le abriría todas las fichas, que
-     * es lo contrario de lo que RF-07 le concede.
+     * es lo contrario de lo que se le concede.
      */
     @Test
     void odontologoDelListado_conCuentaSinFicha_devuelve403() {

@@ -21,19 +21,18 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Plan de tratamiento: en cuántas sesiones se dividirá un tratamiento largo
- * (HU-17 · RF-23).
+ * Plan de tratamiento: en cuántas sesiones se dividirá un tratamiento largo.
  *
- * <p><strong>No guarda el avance.</strong> RN-14 lo dice sin margen: «el avance
+ * <p><strong>No guarda el avance.</strong> El avance
  * de un plan se deriva siempre de las citas atendidas enlazadas a él; nunca se
- * persiste ni se edita a mano». Aquí solo están las sesiones <em>previstas</em>,
+ * persiste ni se edita a mano. Aquí solo están las sesiones <em>previstas</em>,
  * que es el compromiso que se le explica al paciente; cuántas se han cumplido se
  * cuenta recorriendo {@link PlanSesion} cada vez que se pregunta.
  *
- * <p><strong>No se borra.</strong> RN-12: «en pacientes y planes la baja lógica
- * es una marca de actividad». Suspender baja {@link #activo} y conserva la fila
+ * <p><strong>No se borra.</strong> En pacientes y planes la baja lógica
+ * es una marca de actividad. Suspender baja {@link #activo} y conserva la fila
  * con su motivo, y es además lo que devuelve ese tratamiento al conjunto de los
- * planificables, porque el índice único de RN-13 es parcial sobre esa marca.
+ * planificables, porque el índice único de los planes activos es parcial sobre esa marca.
  */
 @Entity
 @Table(name = "planes")
@@ -48,7 +47,7 @@ public class Plan {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    /** De quién es el plan. Es la ficha y no la cuenta: RF-23 planifica sobre la historia clínica. */
+    /** De quién es el plan. Es la ficha y no la cuenta: se planifica sobre la historia clínica. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ficha_id", nullable = false)
     private Ficha ficha;
@@ -57,7 +56,7 @@ public class Plan {
     @JoinColumn(name = "tratamiento_id", nullable = false)
     private Tratamiento tratamiento;
 
-    /** Quién lo planificó. RF-26 lo necesitará para decidir quién puede consultarlo. */
+    /** Quién lo planificó. Cuenta para decidir quién puede consultarlo. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "odontologo_id", nullable = false)
     private Odontologo odontologo;
@@ -65,7 +64,7 @@ public class Plan {
     @Column(name = "sesiones_previstas", nullable = false)
     private Integer sesionesPrevistas;
 
-    /** RN-12: la baja lógica del plan. Nace activo. */
+    /** La baja lógica del plan. Nace activo. */
     @Column(nullable = false)
     @Builder.Default
     private Boolean activo = true;
@@ -120,7 +119,7 @@ public class Plan {
     }
 
     /**
-     * RN-12: suspender no borra nada. Baja la marca de actividad y deja dicho por
+     * Suspender no borra nada. Baja la marca de actividad y deja dicho por
      * qué, que es lo que la base exige que vaya junto.
      */
     public void suspender(String motivo) {

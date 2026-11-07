@@ -48,7 +48,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Las reglas de HU-09 y HU-14, una por prueba. Dos cosas no se ejercitan aquí
+ * Las reglas de la reserva, una por prueba. Dos cosas no se ejercitan aquí
  * porque el servicio las delega y por eso se pueden simular: el cálculo de la
  * franja, que es del motor de disponibilidad, y quién puede reservar para quién,
  * que es de {@link AutorDeLaReserva} y tiene sus propias pruebas.
@@ -78,7 +78,7 @@ class CitaServiceTest {
     private Odontologo odontologo;
     private Consultorio consultorio;
 
-    /** Dentro de la ventana de RN-05 por los dos lados: mañana. */
+    /** Dentro de la ventana de reserva por los dos lados: mañana. */
     private LocalDate fecha;
     private final LocalTime hora = LocalTime.of(9, 15);
 
@@ -182,7 +182,7 @@ class CitaServiceTest {
     }
 
     // ------------------------------------------------------------------
-    // Camino feliz · RF-15, RN-09, RF-14
+    // Camino feliz
     // ------------------------------------------------------------------
 
     @Test
@@ -209,7 +209,7 @@ class CitaServiceTest {
         citaService.reservar(peticion());
 
         ZonedDateTime inicioEsperado = fecha.atTime(hora).atZone(ZONA);
-        // RN-04: la duración de la cita es la del tratamiento.
+        // La duración de la cita es la del tratamiento.
         verify(registroDeCita).crear(eq(ficha.getId()), eq(odontologoId), eq(tratamientoId),
                 eq(consultorioId),
                 eq(inicioEsperado.toOffsetDateTime()),
@@ -219,7 +219,7 @@ class CitaServiceTest {
 
     @Test
     void reservar_tomaYLiberaElBloqueoDeLaFranja() {
-        // HU-10: es lo que impide que dos pacientes elijan al mismo odontólogo a
+        // Es lo que impide que dos pacientes elijan al mismo odontólogo a
         // la misma hora en el mismo instante.
         todoEnOrden();
 
@@ -230,7 +230,7 @@ class CitaServiceTest {
     }
 
     // ------------------------------------------------------------------
-    // RN-05 · ventana de reserva → 422
+    // Ventana de reserva → 422
     // ------------------------------------------------------------------
 
     @Test
@@ -280,7 +280,7 @@ class CitaServiceTest {
     }
 
     // ------------------------------------------------------------------
-    // RN-07 · cuota de citas activas → 409
+    // Cuota de citas activas → 409
     // ------------------------------------------------------------------
 
     @Test
@@ -306,7 +306,7 @@ class CitaServiceTest {
 
     @Test
     void reservar_soloCuentaLasActivas_porqueLaVencidaNoConsumeCuota() {
-        // RN-09: la cuota la lleva la consulta, que ya filtra por `fin > now`. Aquí
+        // La cuota la lleva la consulta, que ya filtra por `fin > now`. Aquí
         // se fija que el servicio use ese contador y no un `count` de todas.
         todoEnOrden();
         when(citaRepository.countActivasDeFicha(ficha.getId())).thenReturn(0L);
@@ -374,12 +374,12 @@ class CitaServiceTest {
     }
 
     // ------------------------------------------------------------------
-    // HU-14 · quién la creó
+    // Quién la creó
     // ------------------------------------------------------------------
 
     @Test
     void reservar_guardaAlAutorQueResolvioElColaborador() {
-        // RF-17: «quedará registrado quién la creó». Quién es lo decide
+        // «quedará registrado quién la creó». Quién es lo decide
         // AutorDeLaReserva; lo que aquí se fija es que el servicio lo traslade al
         // INSERT en vez de volver a deducirlo de la ficha.
         todoEnOrden();
@@ -410,7 +410,7 @@ class CitaServiceTest {
     }
 
     // ------------------------------------------------------------------
-    // HU-10 · exclusión mutua
+    // Exclusión mutua
     // ------------------------------------------------------------------
 
     @Test
@@ -429,7 +429,7 @@ class CitaServiceTest {
 
     @Test
     void reservar_conRedisCaido_reservaIgual() {
-        // RNF-12: Redis no es la barrera única. Sin él la reserva sigue su curso y
+        // Redis no es la barrera única. Sin él la reserva sigue su curso y
         // la restricción de exclusión de la base es la que garantiza.
         todoEnOrden();
         when(bloqueoDeFranja.tomar(any(), any()))
@@ -440,7 +440,7 @@ class CitaServiceTest {
 
     @Test
     void reservar_siElConsultorioSeOcupaAlConfirmar_reintentaConOtro() {
-        // RF-16: la franja sigue siendo del paciente; lo que falta es sala.
+        // La franja sigue siendo del paciente; lo que falta es sala.
         todoEnOrden();
         UUID segundo = UUID.randomUUID();
         Consultorio otro = Consultorio.builder().id(segundo).nombre("Consultorio 3")
@@ -471,7 +471,7 @@ class CitaServiceTest {
 
     @Test
     void reservar_siElInsertMuereEnInterbloqueo_reintentaElMismoConsultorio() {
-        // HU-10: dos INSERT simultáneos pueden esperarse mutuamente mientras
+        // Dos INSERT simultáneos pueden esperarse mutuamente mientras
         // PostgreSQL comprueba las restricciones de exclusión, y el motor aborta a
         // uno con «deadlock detected». Es una carrera perdida, no una petición
         // inválida: quien la pierde tiene que acabar con su 201 si aún hay sitio.
@@ -507,7 +507,7 @@ class CitaServiceTest {
 
     @Test
     void reservar_siElInterbloqueoAgotaLosConsultorios_lanzaIllegalState() {
-        // El criterio 2 de HU-10 exige un 409 para quien no cabe, nunca un 500:
+        // Se exige un 409 para quien no cabe, nunca un 500:
         // el interbloqueo no puede escaparse sin traducir.
         todoEnOrden();
         when(registroDeCita.crear(any(), any(), any(), any(), any(), any(), any()))

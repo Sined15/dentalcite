@@ -14,8 +14,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * RN-06, una prueba por caso. Sin Spring y sin base: la regla es aritmética de
- * fechas más «quién la reservó», y los cuatro criterios de HU-15 que hablan de
+ * La ventana de cancelación, una prueba por caso. Sin Spring y sin base: la regla es aritmética de
+ * fechas más «quién la reservó», y los cuatro criterios que hablan de
  * ventana se pueden fijar aquí enteros.
  */
 class VentanaDeCancelacionTest {
@@ -71,7 +71,7 @@ class VentanaDeCancelacionTest {
 
     @Test
     void puedeCancelar_justoEnElLimite_esCierto() {
-        // A veinticuatro horas exactas todavía cuenta: RN-06 dice «hasta».
+        // A veinticuatro horas exactas todavía cuenta: la regla dice «hasta».
         assertTrue(ventana.puedeCancelarElPaciente(
                 cita(Cita.ESTADO_CONFIRMADA, 24, 72, cuentaDelPaciente), ahora));
     }
@@ -84,7 +84,7 @@ class VentanaDeCancelacionTest {
     }
 
     // ------------------------------------------------------------------
-    // La excepción de RN-06: lo que uno reserva, uno lo deshace
+    // La excepción de la ventana: lo que uno reserva, uno lo deshace
     // ------------------------------------------------------------------
 
     @Test
@@ -97,7 +97,7 @@ class VentanaDeCancelacionTest {
 
     @Test
     void puedeCancelar_reservadaPorElPeroYaAMenosDeDosHoras_esFalso() {
-        // «Mientras se conserve el mínimo de RN-05»: pasado ese punto, ni suya.
+        // «Mientras se conserve el mínimo de antelación»: pasado ese punto, ni suya.
         assertFalse(ventana.puedeCancelarElPaciente(
                 cita(Cita.ESTADO_CONFIRMADA, 1, 1, cuentaDelPaciente), ahora));
     }
@@ -112,7 +112,7 @@ class VentanaDeCancelacionTest {
 
     @Test
     void puedeCancelar_sinAutorRegistrado_esFalso() {
-        // Las citas anteriores a HU-14 no tienen autor: no se les puede atribuir
+        // Las citas anteriores a registrar el autor no tienen autor: no se les puede atribuir
         // la excepción, así que les vale solo la ventana de veinticuatro horas.
         assertFalse(ventana.puedeCancelarElPaciente(
                 cita(Cita.ESTADO_CONFIRMADA, 3, 1, null), ahora));
@@ -130,7 +130,7 @@ class VentanaDeCancelacionTest {
     }
 
     // ------------------------------------------------------------------
-    // RN-09 manda sobre la ventana
+    // El ciclo de estados manda sobre la ventana
     // ------------------------------------------------------------------
 
     @Test
@@ -147,13 +147,13 @@ class VentanaDeCancelacionTest {
     }
 
     // ------------------------------------------------------------------
-    // RN-17: el umbral es configuración
+    // El umbral es configuración
     // ------------------------------------------------------------------
 
     @Test
     void puedeCancelar_conLaVentanaAjustadaADoceHoras_cambiaElVeredicto() {
         // La misma cita que con veinticuatro horas se rechaza, con doce se acepta:
-        // es la palanca que RN-17 exige poder mover sin recompilar.
+        // es la palanca que hay que poder mover sin recompilar.
         Cita aDieciocho = cita(Cita.ESTADO_CONFIRMADA, 18, 24 * 7, cuentaDelPaciente);
 
         assertFalse(ventana.puedeCancelarElPaciente(aDieciocho, ahora));

@@ -147,7 +147,7 @@ class BloqueoControllerIntegrationTest {
     @Test
     @WithMockUser(authorities = "SCOPE_RECEPCIONISTA")
     void crearBloqueoDeConsultorio_conRolRecepcionista_retorna201() throws Exception {
-        // HU-07: «Dado un consultorio fuera de servicio, cuando registre su bloqueo…»
+        // «Dado un consultorio fuera de servicio, cuando registre su bloqueo…»
         UUID consultorioId = consultorioDePrueba().getId();
 
         mockMvc.perform(post("/api/v1/bloqueos")
@@ -234,7 +234,7 @@ class BloqueoControllerIntegrationTest {
     @Test
     @WithMockUser(authorities = "SCOPE_RECEPCIONISTA")
     void registrarConsultarYReemplazarUnBloqueo_recorreElCicloCompleto() throws Exception {
-        // HU-07: «cuando lo registre, entonces quedará aplicado y consultable sobre
+        // «cuando lo registre, entonces quedará aplicado y consultable sobre
         // el odontólogo o el consultorio indicado». Los tres verbos serializan la
         // respuesta, que es donde reventaba al devolver la entidad.
         Consultorio consultorio = consultorioDePrueba();
@@ -252,7 +252,7 @@ class BloqueoControllerIntegrationTest {
         assertEquals(consultorio.getNombre(), bloqueo.getConsultorio());
         assertEquals(motivo, bloqueo.getMotivo());
 
-        // RNF-06: la respuesta no arrastra la ficha del odontólogo, que es lo que
+        // La respuesta no arrastra la ficha del odontólogo, que es lo que
         // ocurría al serializar la entidad completa.
         assertFalse(creado.contains("documento"), "la respuesta no debe exponer el documento de la ficha");
         assertFalse(creado.contains("numeroHistoria"), "la respuesta no debe exponer el número de historia");

@@ -38,7 +38,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * HU-01 · Entorno reproducible (RNF-11, RNF-13).
+ * Entorno reproducible.
  *
  * <p>Cubre los criterios que sí son verificables desde el backend: los datos de
  * demostración, la idempotencia de Flyway y el almacenamiento en UTC. El criterio
@@ -121,8 +121,8 @@ class EntornoReproducibleIntegrationTest {
         assertTrue(contar("recomendaciones") >= 1, "falta el catálogo cerrado de recomendaciones");
         // V15 añade lo que faltaba para que la agenda exista de arranque: sin
         // tratamientos el motor de disponibilidad no puede ni invocarse, y sin
-        // horario declarado no propone ninguna franja. Demostrar el Sprint 2
-        // exigía entonces darlos de alta a mano, contra RNF-11.
+        // horario declarado no propone ninguna franja. Demostrarlo
+        // exigía entonces darlos de alta a mano.
         assertTrue(contar("tratamientos") >= 1, "faltan tratamientos sembrados");
         assertTrue(contar("horarios_atencion") >= 1, "ningún odontólogo tiene horario declarado");
     }
@@ -133,7 +133,7 @@ class EntornoReproducibleIntegrationTest {
      * otras pruebas dejen filas en la base compartida: un odontólogo sin horario
      * declarado no existe para el motor de disponibilidad, y una especialidad que
      * nadie ejerce no puede proponer ninguna franja. Sembrarlos así sería no
-     * sembrarlos, y RNF-11 pide que la demostración arranque sin ningún alta
+     * sembrarlos, y se pide que la demostración arranque sin ningún alta
      * manual.
      */
     @Test
@@ -197,8 +197,8 @@ class EntornoReproducibleIntegrationTest {
 
     @Test
     void laCuentaOdontologoDeDemostracion_resuelveASuRegistroDeOdontologo() {
-        // RN-11: sin ficha ni fila en `odontologos`, esa cuenta no podía declarar su
-        // horario ni sus bloqueos (HU-07).
+        // Sin ficha ni fila en `odontologos`, esa cuenta no podía declarar su
+        // horario ni sus bloqueos.
         Integer n = jdbcTemplate.queryForObject("""
                 SELECT COUNT(*)
                 FROM usuarios u
@@ -539,7 +539,7 @@ class EntornoReproducibleIntegrationTest {
         }
     }
 
-    // ---------------------------------------------------------------- RNF-13 · UTC
+    // ---------------------------------------------------------------- UTC
 
     @Test
     void laJvmCorreEnUtc() {
@@ -548,7 +548,7 @@ class EntornoReproducibleIntegrationTest {
 
     @Test
     void limaNoAplicaHorarioDeVerano_elDesplazamientoEsFijoTodoElAno() {
-        // RNF-13: «Perú no aplica horario de verano, de modo que la conversión entre
+        // «Perú no aplica horario de verano, de modo que la conversión entre
         // la hora local y el instante persistido en UTC es una traslación fija».
         ZoneOffset enero = LIMA.getRules().getOffset(LocalDateTime.of(2026, 1, 15, 12, 0));
         ZoneOffset julio = LIMA.getRules().getOffset(LocalDateTime.of(2026, 7, 15, 12, 0));

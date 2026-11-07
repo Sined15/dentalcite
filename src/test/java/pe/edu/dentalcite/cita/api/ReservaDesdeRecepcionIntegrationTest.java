@@ -51,9 +51,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * HU-14 · RF-17 de extremo a extremo: reservar en nombre de un paciente.
+ * De extremo a extremo: reservar en nombre de un paciente.
  *
- * <p>Aparte de {@link ReservaIntegrationTest}, que es HU-09 —el paciente para sí
+ * <p>Aparte de {@link ReservaIntegrationTest} —el paciente para sí
  * mismo— y sigue siendo el contrato que esta historia no puede romper. Lo que se
  * comprueba aquí es lo que cambia: de quién es la cita, quién la encargó y quién
  * tiene permitido decirlo.
@@ -94,7 +94,7 @@ class ReservaDesdeRecepcionIntegrationTest {
     /** Paciente con cuenta, el del portal. */
     private UUID pacienteConCuentaId;
     private Ficha fichaConCuenta;
-    /** Ficha dada de alta presencialmente (HU-12): existe sin credenciales. */
+    /** Ficha dada de alta presencialmente: existe sin credenciales. */
     private Ficha fichaSinCuenta;
 
     private LocalDate lunes;
@@ -139,7 +139,7 @@ class ReservaDesdeRecepcionIntegrationTest {
         fichaConCuenta = nuevaFicha("Ana", "Torres");
         pacienteConCuentaId = nuevaCuenta("Ana Torres", "PACIENTE", fichaConCuenta);
 
-        // RF-06: el alta presencial crea la ficha sin credenciales de acceso.
+        // El alta presencial crea la ficha sin credenciales de acceso.
         fichaSinCuenta = nuevaFicha("Julio", "Ramos");
 
         recepcionistaId = nuevaCuenta("Recepcion Central", "RECEPCIONISTA", null);
@@ -207,7 +207,7 @@ class ReservaDesdeRecepcionIntegrationTest {
     }
 
     // ------------------------------------------------------------------
-    // Criterio 1 · nace CONFIRMADA y queda registrado quién la creó (RN-09)
+    // Criterio 1 · nace CONFIRMADA y queda registrado quién la creó
     // ------------------------------------------------------------------
 
     @Test
@@ -255,7 +255,7 @@ class ReservaDesdeRecepcionIntegrationTest {
 
     @Test
     void reservar_paraUnPacienteSinCuentaDeAcceso_seCompletaIgual() throws Exception {
-        // Es el caso que motiva la historia: HU-12 dio de alta la ficha sin
+        // Es el caso que motiva la historia: recepción dio de alta la ficha sin
         // credenciales, y esa persona tiene que poder tener cita.
         reservar(recepcionistaId, "SCOPE_RECEPCIONISTA", peticion(fichaSinCuenta.getId(), LocalTime.of(9, 0)))
                 .andExpect(status().isCreated())
@@ -265,7 +265,7 @@ class ReservaDesdeRecepcionIntegrationTest {
     }
 
     // ------------------------------------------------------------------
-    // Criterio 4 · RNF-04
+    // Criterio 4
     // ------------------------------------------------------------------
 
     @Test
@@ -283,7 +283,7 @@ class ReservaDesdeRecepcionIntegrationTest {
 
     @Test
     void reservar_comoPacienteSinIndicarFicha_sigueReservandoParaSiMismo() throws Exception {
-        // HU-09 no puede romperse: el contrato del portal es el mismo de antes.
+        // La reserva del portal no puede romperse: el contrato del portal es el mismo de antes.
         reservar(pacienteConCuentaId, "SCOPE_PACIENTE", peticion(null, LocalTime.of(9, 0)))
                 .andExpect(status().isCreated());
 
@@ -320,12 +320,12 @@ class ReservaDesdeRecepcionIntegrationTest {
     }
 
     // ------------------------------------------------------------------
-    // Las reglas de HU-09 siguen valiendo cuando reserva recepción
+    // Las reglas de la reserva siguen valiendo cuando reserva recepción
     // ------------------------------------------------------------------
 
     @Test
     void reservar_desdeRecepcion_respetaLaCuotaDelPacienteYNoLaDeQuienReserva() throws Exception {
-        // RN-07 cuenta las citas activas del paciente: es suya la cuota, aunque la
+        // El tope cuenta las citas activas del paciente: es suya la cuota, aunque la
         // pida el mostrador.
         reservar(recepcionistaId, "SCOPE_RECEPCIONISTA", peticion(fichaConCuenta.getId(), LocalTime.of(9, 0)))
                 .andExpect(status().isCreated());
@@ -344,7 +344,7 @@ class ReservaDesdeRecepcionIntegrationTest {
 
     @Test
     void reservar_desdeRecepcionFueraDeLaVentana_sigueDando422() throws Exception {
-        // RN-05 no depende de quién reserve.
+        // La ventana de reserva no depende de quién reserve.
         CitaRequestDTO lejana = CitaRequestDTO.builder()
                 .pacienteId(fichaConCuenta.getId())
                 .tratamientoId(tratamientoId).odontologoId(odontologoId)
@@ -356,7 +356,7 @@ class ReservaDesdeRecepcionIntegrationTest {
 
     @Test
     void reservar_desdeElPortal_dejaSinAutorLasCitasAnterioresAEstaHistoria() throws Exception {
-        // La columna admite nulo: una cita sembrada antes de HU-14 no tiene autor,
+        // La columna admite nulo: una cita sembrada antes de registrar el autor no tiene autor,
         // y eso no es un dato perdido sino su fecha de nacimiento.
         Cita anterior = citaRepository.save(Cita.builder()
                 .codigo("CIT-HU14-" + UUID.randomUUID().toString().substring(0, 4))

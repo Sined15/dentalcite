@@ -52,7 +52,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * HU-17 de extremo a extremo contra PostgreSQL real.
+ * Los planes de extremo a extremo contra PostgreSQL real.
  *
  * <p>Lo que <strong>solo</strong> se puede comprobar aquí es el criterio 2: que
  * el 409 lo dé el índice único parcial de {@code V19} y no una comprobación del
@@ -313,7 +313,7 @@ class PlanDeTratamientoIntegrationTest {
     }
 
     // ------------------------------------------------------------------
-    // Criterio 2 · RN-13, y que la garantía sea el índice
+    // Criterio 2, y que la garantía sea el índice
     // ------------------------------------------------------------------
 
     @Test
@@ -323,7 +323,9 @@ class PlanDeTratamientoIntegrationTest {
         crear(peticion(ortodonciaId, 3), luisUsuarioId, "SCOPE_ODONTOLOGO")
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message")
-                        .value(org.hamcrest.Matchers.containsString("RN-13")));
+                        .value(org.hamcrest.Matchers.allOf(
+                                org.hamcrest.Matchers.containsString("ya tiene un plan activo"),
+                                org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("RN-")))));
     }
 
     @Test
@@ -347,7 +349,7 @@ class PlanDeTratamientoIntegrationTest {
 
     @Test
     void crear_unPlanDeOtroTratamiento_seCreaSinProblema() throws Exception {
-        // RN-13 acota «del mismo tratamiento»: dos tratamientos distintos pueden
+        // La regla acota «del mismo tratamiento»: dos tratamientos distintos pueden
         // estar en curso a la vez.
         crearPlanDeLuis(ortodonciaId, 6);
 
@@ -371,7 +373,7 @@ class PlanDeTratamientoIntegrationTest {
                 .andExpect(jsonPath("$.sesionesPrevistas").value(6))
                 .andExpect(jsonPath("$.sesiones.length()").value(6));
 
-        // RN-12: la fila sigue en la base.
+        // La fila sigue en la base.
         Plan guardado = planRepository.findConDetalleById(planId).orElseThrow();
         assertFalse(guardado.getActivo());
         assertEquals(6, guardado.getSesiones().size());
@@ -499,7 +501,7 @@ class PlanDeTratamientoIntegrationTest {
     }
 
     // ------------------------------------------------------------------
-    // Criterio 4 · RNF-04
+    // Criterio 4
     // ------------------------------------------------------------------
 
     @Test
@@ -560,11 +562,11 @@ class PlanDeTratamientoIntegrationTest {
     }
 
     // ------------------------------------------------------------------
-    // RNF-06 · el vinculo con el paciente
+    // El vinculo con el paciente
     //
     // Ana es odontologa y su rol le permite planificar, pero nunca ha atendido a
     // Julio: la cita del fixture es de Luis. Es la misma situacion en la que
-    // HU-13 devuelve 403 al abrir la ficha, y aqui tiene que responder igual.
+    // La ficha devuelve 403 al abrir la ficha, y aqui tiene que responder igual.
     // ------------------------------------------------------------------
 
     @Test
@@ -598,8 +600,8 @@ class PlanDeTratamientoIntegrationTest {
 
     @Test
     void listar_comoAdministrador_noLeAplicaLaRestriccionDeRNF06() throws Exception {
-        // Administracion ve todas las fichas (RF-07), asi que el guard la deja
-        // pasar sin preguntar por citas. Sin esta prueba, apretar RNF-06 podria
+        // Administracion ve todas las fichas, asi que el guard la deja
+        // pasar sin preguntar por citas. Sin esta prueba, apretar el control de acceso podria
         // haber cerrado tambien esa puerta sin que nadie se diera cuenta.
         crearPlanDeLuis(ortodonciaId, 6);
 

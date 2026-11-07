@@ -85,7 +85,7 @@ class OdontologoServiceTest {
         when(odontologoRepository.existsByFichaId(fichaId)).thenReturn(false);
         when(fichaRepository.findById(fichaId)).thenReturn(Optional.of(ficha));
         when(especialidadRepository.findAllById(any())).thenReturn(List.of(especialidad));
-        // RN-11: la ficha debe pertenecer a una cuenta de rol ODONTOLOGO.
+        // La ficha debe pertenecer a una cuenta de rol ODONTOLOGO.
         when(usuarioRepository.findByFichaId(fichaId)).thenReturn(Optional.of(
                 pe.edu.dentalcite.usuario.domain.Usuario.builder().rol("ODONTOLOGO").ficha(ficha).build()));
         when(odontologoRepository.save(any(Odontologo.class))).thenAnswer(i -> i.getArgument(0));
@@ -100,7 +100,7 @@ class OdontologoServiceTest {
 
     @Test
     void registrarOdontologo_conFichaDeCuentaNoOdontologo_arrojaIllegalStateException() {
-        // RN-11 / HU-06: el odontólogo se vincula a una cuenta *de rol ODONTOLOGO*.
+        // El odontólogo se vincula a una cuenta *de rol ODONTOLOGO*.
         UUID fichaId = UUID.randomUUID();
         OdontologoRequestDTO req = new OdontologoRequestDTO();
         req.setCop("99999");
@@ -198,7 +198,7 @@ class OdontologoServiceTest {
 
     @Test
     void actualizarOdontologo_noTocaLaMarcaDeActividad() {
-        // La baja tiene su propia operación, que además comprueba RN-12.
+        // La baja tiene su propia operación, que además comprueba que no tenga citas activas.
         UUID id = UUID.randomUUID();
         UUID fichaId = UUID.randomUUID();
         Odontologo odontologo = odontologoExistente(id, fichaId);
@@ -231,7 +231,7 @@ class OdontologoServiceTest {
 
     @Test
     void actualizarOdontologo_conOtraFicha_arrojaIllegalStateException() {
-        // RN-11: repuntar la ficha trasladaría la agenda del profesional y las
+        // Repuntar la ficha trasladaría la agenda del profesional y las
         // operaciones marcadas «propio» a otra persona.
         UUID id = UUID.randomUUID();
         UUID fichaId = UUID.randomUUID();
@@ -241,7 +241,7 @@ class OdontologoServiceTest {
         IllegalStateException ex = assertThrows(IllegalStateException.class,
                 () -> odontologoService.actualizarOdontologo(id,
                         peticionDeReemplazo(UUID.randomUUID(), "COP-VIEJO", Set.of(especialidadId))));
-        assertTrue(ex.getMessage().contains("RN-11"));
+        assertTrue(ex.getMessage().contains("no se puede cambiar"));
         verify(odontologoRepository, never()).save(any());
     }
 

@@ -44,8 +44,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * La cancelación desde recepción (HU-11 · RF-20, RF-21). Cada prueba fija una de
- * las decisiones que la distinguen de la cancelación del paciente (HU-15): sin
+ * La cancelación desde recepción. Cada prueba fija una de
+ * las decisiones que la distinguen de la cancelación del paciente: sin
  * ventana, con motivo obligatorio y dejando rastro.
  */
 @ExtendWith(MockitoExtension.class)
@@ -86,7 +86,7 @@ class CancelacionServiceTest {
                 .correo("recepcion@dentalcite.com").rol("RECEPCIONISTA").build();
     }
 
-    /** Una cita dentro de las próximas dos horas: la que HU-15 no dejaría cancelar. */
+    /** Una cita dentro de las próximas dos horas: la que al paciente no se le dejaría cancelar. */
     private Cita citaInminente(String estado) {
         OffsetDateTime inicio = OffsetDateTime.now(LIMA).plusMinutes(30);
         return Cita.builder()
@@ -129,7 +129,7 @@ class CancelacionServiceTest {
     @Test
     void cancelar_dentroDeLasVeinticuatroHoras_seCancelaIgual() {
         // El criterio es explicito: recepcion cancela «incluso dentro de las
-        // veinticuatro horas previas». La ventana de RN-06 es de HU-15.
+        // veinticuatro horas previas». La ventana es del paciente.
         Cita cita = prepararConfirmada();
         assertTrue(cita.getInicio().isBefore(OffsetDateTime.now(LIMA).plusHours(24)));
 
@@ -140,7 +140,7 @@ class CancelacionServiceTest {
 
     @Test
     void cancelar_conservaLaFilaDeLaCitaIntegra() {
-        // RN-12: nada se borra. La cita sigue con todos sus datos.
+        // Nada se borra. La cita sigue con todos sus datos.
         Cita cita = prepararConfirmada();
         String codigo = cita.getCodigo();
         OffsetDateTime inicio = cita.getInicio();
@@ -173,7 +173,7 @@ class CancelacionServiceTest {
 
     @Test
     void cancelar_invalidaLaCacheDeFranjas() {
-        // RN-06: «la franja volvera a ofrecerse de inmediato». Sin esto seguiria
+        // «la franja volvera a ofrecerse de inmediato». Sin esto seguiria
         // sin ofrecerse hasta que caducara el TTL de la cache.
         Cita cita = prepararConfirmada();
 
@@ -193,7 +193,7 @@ class CancelacionServiceTest {
 
     @Test
     void cancelar_citaYaCancelada_lanzaIllegalState() {
-        // RN-09 no admite retornos: cancelar dos veces no es idempotente, es un
+        // El ciclo de estados no admite retornos: cancelar dos veces no es idempotente, es un
         // error de quien opera, y silenciarlo ocultaria que otro ya lo hizo.
         Cita cita = citaInminente(Cita.ESTADO_CANCELADA);
         when(citaRepository.findParaTransicion(cita.getId())).thenReturn(Optional.of(cita));

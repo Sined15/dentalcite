@@ -10,11 +10,11 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * De qué restricción viene el choque (HU-10).
+ * De qué restricción viene el choque.
  *
  * <p>No es una prueba de adorno: la primera versión solo leía
  * {@code ConstraintViolationException.getConstraintName()} de Hibernate y no
- * reconocía ninguno de los dos solapes, así que el reintento de RF-16 nunca se
+ * reconocía ninguno de los dos solapes, así que el reintento con otro consultorio nunca se
  * disparaba y de cuatro reservas simultáneas solo prosperaba una. El caso del
  * mensaje crudo de PostgreSQL es exactamente el que fallaba.
  */

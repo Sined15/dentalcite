@@ -65,14 +65,14 @@ public class CierreDeCita {
 
         if (!Cita.ESTADO_CONFIRMADA.equals(cita.getEstado())) {
             throw new IllegalStateException("La cita " + cita.getCodigo() + " ya esta en estado "
-                    + cita.getEstado() + ", que es final, y su resultado no puede cambiarse (RN-09).");
+                    + cita.getEstado() + ", que es final, y su resultado no puede cambiarse.");
         }
 
         OffsetDateTime ahora = OffsetDateTime.now(zona);
         if (!cita.getFin().isBefore(ahora)) {
             throw new IllegalStateException("La cita " + cita.getCodigo()
                     + " todavia no ha terminado, asi que aun no hay resultado que registrar."
-                    + " Estara pendiente de cierre a partir de su hora de fin (RN-09).");
+                    + " Estara pendiente de cierre a partir de su hora de fin.");
         }
 
         String estadoAnterior = cita.getEstado();
@@ -109,7 +109,7 @@ public class CierreDeCita {
         if (!RESULTADOS.contains(normalizado)) {
             throw new IllegalArgumentException("Resultado no valido: " + resultado
                     + ". Los resultados son " + Cita.ESTADO_ATENDIDA + " y "
-                    + Cita.ESTADO_NO_ASISTIO + " (RF-22).");
+                    + Cita.ESTADO_NO_ASISTIO + ".");
         }
         return normalizado;
     }

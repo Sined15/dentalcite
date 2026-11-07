@@ -28,7 +28,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Quién puede reservar para quién (HU-09, HU-14 · RF-17 · RNF-04).
+ * Quién puede reservar para quién.
  *
  * <p>Es la tabla del javadoc de {@link AutorDeLaReserva}, con una prueba por
  * celda. Se prueba aquí y no en {@code CitaServiceTest} porque es una decisión
@@ -74,7 +74,7 @@ class AutorDeLaReservaTest {
     }
 
     // ------------------------------------------------------------------
-    // PACIENTE · HU-09, para sí mismo
+    // PACIENTE, para sí mismo
     // ------------------------------------------------------------------
 
     @Test
@@ -90,7 +90,6 @@ class AutorDeLaReservaTest {
 
     @Test
     void resolver_comoPacienteConLaFichaDeOtro_lanzaForbidden() {
-        // Criterio 4 de HU-14.
         autenticar(usuarioId.toString(), "SCOPE_PACIENTE");
 
         ResponseStatusException ex = assertThrows(ResponseStatusException.class,
@@ -126,7 +125,7 @@ class AutorDeLaReservaTest {
     }
 
     // ------------------------------------------------------------------
-    // RECEPCIONISTA y ADMINISTRADOR · HU-14, en nombre de otro
+    // RECEPCIONISTA y ADMINISTRADOR, en nombre de otro
     // ------------------------------------------------------------------
 
     @Test
@@ -154,9 +153,9 @@ class AutorDeLaReservaTest {
 
     @Test
     void resolver_comoRecepcionistaSobreFichaSinCuenta_reservaIgual() {
-        // Criterio 2 de HU-14. Sale gratis porque la ficha se busca en
+        // Sale gratis porque la ficha se busca en
         // FichaRepository y no entre las cuentas: una ficha sin `Usuario` es
-        // justo lo que crea el alta presencial de HU-12.
+        // justo lo que crea el alta presencial.
         UUID fichaSinCuenta = UUID.randomUUID();
         autenticar(usuarioId.toString(), "SCOPE_RECEPCIONISTA");
         when(fichaRepository.existsById(fichaSinCuenta)).thenReturn(true);
@@ -188,7 +187,7 @@ class AutorDeLaReservaTest {
     }
 
     // ------------------------------------------------------------------
-    // Resto de roles y credenciales · RNF-04
+    // Resto de roles y credenciales
     // ------------------------------------------------------------------
 
     @Test

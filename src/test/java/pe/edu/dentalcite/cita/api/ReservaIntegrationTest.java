@@ -53,7 +53,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * HU-09 de extremo a extremo contra PostgreSQL y Redis reales.
+ * La reserva de extremo a extremo contra PostgreSQL y Redis reales.
  *
  * <p>Siembra su propio paciente, odontólogo y tratamiento y los retira al
  * terminar: sin {@code @Transactional}, como el resto de pruebas de integración
@@ -98,7 +98,7 @@ class ReservaIntegrationTest {
         objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());
 
-        // Un lunes futuro: lejos de las dos horas de RN-05 y dentro de los noventa días.
+        // Un lunes futuro: lejos de las dos horas de antelación y dentro de los noventa días.
         lunes = LocalDate.now(ZONA).plusDays(14);
         while (lunes.getDayOfWeek().getValue() != 1) {
             lunes = lunes.plusDays(1);
@@ -212,7 +212,7 @@ class ReservaIntegrationTest {
     }
 
     // ------------------------------------------------------------------
-    // Camino feliz · RF-15, RN-09, RF-14
+    // Camino feliz
     // ------------------------------------------------------------------
 
     @Test
@@ -241,7 +241,7 @@ class ReservaIntegrationTest {
 
     @Test
     void reservar_asignaUnConsultorioDeLosOperativos() throws Exception {
-        // RF-14: la asignación es del sistema, no la elige el paciente.
+        // La asignación es del sistema, no la elige el paciente.
         String cuerpo = reservar(peticion(lunes, LocalTime.of(9, 0)))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
@@ -251,7 +251,7 @@ class ReservaIntegrationTest {
                 .anyMatch(c -> c.getId().equals(asignado)));
     }
 
-    /** El círculo que une HU-08 y HU-09. */
+    /** El círculo que une la disponibilidad y la reserva. */
     @Test
     void reservar_dejaLaFranjaFueraDeLaDisponibilidad() throws Exception {
         assertTrue(iniciosOfrecidos().contains("09:00:00"), "la franja debía ofrecerse antes de reservar");
@@ -265,7 +265,7 @@ class ReservaIntegrationTest {
     }
 
     // ------------------------------------------------------------------
-    // RN-05 · ventana de reserva → 422
+    // Ventana de reserva → 422
     // ------------------------------------------------------------------
 
     @Test
@@ -287,7 +287,7 @@ class ReservaIntegrationTest {
     }
 
     // ------------------------------------------------------------------
-    // RN-07 · cuota → 409
+    // Cuota → 409
     // ------------------------------------------------------------------
 
     @Test
@@ -303,7 +303,7 @@ class ReservaIntegrationTest {
 
     @Test
     void reservar_conUnaCitaVencida_esaYaNoConsumeCuota() throws Exception {
-        // RN-09: la confirmada cuya hora de fin ya pasó queda pendiente de cierre y
+        // La confirmada cuya hora de fin ya pasó queda pendiente de cierre y
         // no cuenta. Se siembran tres citas vencidas: la cuarta debe entrar igual.
         for (int i = 0; i < 3; i++) {
             OffsetDateTime inicio = OffsetDateTime.now(ZONA).minusDays(10 + i).withHour(9).withMinute(0);
@@ -363,7 +363,7 @@ class ReservaIntegrationTest {
     }
 
     // ------------------------------------------------------------------
-    // RNF-04 · autorización negativa
+    // Autorización negativa
     // ------------------------------------------------------------------
 
     @Test
@@ -374,7 +374,7 @@ class ReservaIntegrationTest {
 
     @Test
     void reservar_comoRecepcionistaSinIndicarPaciente_retornaBadRequest() throws Exception {
-        // Hasta HU-14 esto era un 403: recepción no podía reservar en absoluto.
+        // Antes esto era un 403: recepción no podía reservar en absoluto.
         // Ahora sí puede, pero su cuenta no tiene ficha propia, así que el cuerpo
         // sin `pacienteId` está incompleto, no prohibido. Reservar en nombre de un
         // paciente se prueba en ReservaDesdeRecepcionIntegrationTest.
@@ -398,7 +398,7 @@ class ReservaIntegrationTest {
 
     @Test
     void reservar_soloCreaCitasParaLaFichaDelToken() throws Exception {
-        // Aunque desde HU-14 el cuerpo admite `pacienteId`, al PACIENTE se le
+        // Aunque el cuerpo admite `pacienteId`, al PACIENTE se le
         // rechaza siempre: cuando no lo manda, la ficha sigue saliendo del token.
         String cuerpo = reservar(peticion(lunes, LocalTime.of(9, 0)))
                 .andExpect(status().isCreated())

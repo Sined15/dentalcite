@@ -30,7 +30,7 @@ public class CancelacionService {
 
     private static final String ROL_PACIENTE = "SCOPE_PACIENTE";
 
-    private static final String AJENA = "No puede cancelar esta cita (RNF-04).";
+    private static final String AJENA = "No puede cancelar esta cita.";
 
     private final CitaRepository citaRepository;
     private final CitaHistorialRepository historialRepository;
@@ -69,7 +69,7 @@ public class CancelacionService {
 
         if (!Cita.ESTADO_CONFIRMADA.equals(cita.getEstado())) {
             throw new IllegalStateException("La cita " + cita.getCodigo() + " ya esta en estado "
-                    + cita.getEstado() + " y no puede cancelarse (RN-09).");
+                    + cita.getEstado() + " y no puede cancelarse.");
         }
 
         OffsetDateTime ahora = OffsetDateTime.now(zona);

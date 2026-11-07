@@ -49,7 +49,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * La consulta de la agenda (HU-11 · RF-18) y de la bitácora (RF-21). Lo que hay
+ * La consulta de la agenda y de la bitácora. Lo que hay
  * que fijar aquí es la traducción del rango de días a instantes y el mapeo a
  * hora local: el filtrado en sí lo hace la base.
  */
@@ -243,7 +243,7 @@ class CitaConsultaServiceTest {
         CitaResumenDTO fila = servicio.consultar(LUNES, LUNES, null, null, Pageable.unpaged())
                 .getContent().get(0);
 
-        // RF-18 nombra exactamente estos tres datos.
+        // Se piden exactamente estos tres datos.
         assertEquals("Ana Torres", fila.getPaciente().getNombre());
         assertEquals("HC-00042", fila.getPaciente().getNumeroHistoria());
         assertEquals(LocalTime.of(9, 0), fila.getHora());
@@ -254,7 +254,7 @@ class CitaConsultaServiceTest {
 
     @Test
     void consultar_fichaSinNombre_identificaPorNumeroDeHistoria() {
-        // RF-06 admite dar de alta la ficha solo con el documento.
+        // Se admite dar de alta la ficha solo con el documento.
         Cita sinNombre = cita(LUNES, 9, Cita.ESTADO_CONFIRMADA);
         sinNombre.getFicha().setNombres(null);
         sinNombre.getFicha().setApellidos(null);

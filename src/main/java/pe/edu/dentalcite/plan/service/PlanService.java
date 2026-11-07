@@ -42,15 +42,15 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Planes de tratamiento (HU-17 · RF-23 · RN-12, RN-13 · RNF-04).
+ * Planes de tratamiento.
  *
- * <h2>Cómo se garantiza RN-13</h2>
+ * <h2>Cómo se garantiza que no haya dos planes activos del mismo tratamiento</h2>
  *
  * «Un paciente no puede tener dos planes activos del mismo tratamiento». El
  * criterio pide expresamente que el 409 esté «garantizado por un índice único
  * parcial», y por eso aquí <strong>no se comprueba antes de insertar</strong>:
  * entre mirar si existe y crear el segundo cabe otra creación, exactamente igual
- * que entre consultar la disponibilidad y reservar (HU-10). Se inserta, y si el
+ * que entre consultar la disponibilidad y reservar. Se inserta, y si el
  * índice de {@code V19} rechaza la fila, {@link ConflictoDePlanActivo} traduce el
  * choque a un 409 que dice qué hacer.
  *
@@ -61,17 +61,17 @@ import java.util.stream.Collectors;
  *
  * <h2>Quién ve y planifica sobre quién</h2>
  *
- * RNF-04 lo resuelve {@code SecurityConfig} por ruta —planificar es del
+ * El control por rol lo resuelve {@code SecurityConfig} por ruta —planificar es del
  * odontólogo y del administrador— y aquí solo queda el «(el suyo)», que no es
  * expresable como patrón: quién puede suspender un plan lo decide su autoría, y
- * sobre qué pacientes se puede planificar y leer lo decide RNF-06, delegado en
+ * sobre qué pacientes se puede planificar y leer lo decide la confidencialidad de la ficha, delegado en
  * {@link PacienteAccessGuard}. Son dos preguntas distintas y se contestan en
  * sitios distintos a propósito: la primera mira el plan, la segunda la historia
  * clínica.
  *
  * <h2>Suspender no borra</h2>
  *
- * RN-12: «ningún registro de citas, pacientes o planes se elimina físicamente».
+ * Ningún registro de citas, pacientes o planes se elimina físicamente.
  * Suspender baja la marca de actividad y deja el motivo, y con eso el tratamiento
  * vuelve a poder planificarse <em>sin ningún trabajo extra</em>: el índice es
  * parcial sobre {@code activo}, así que la fila suspendida deja de ocupar el
@@ -91,8 +91,8 @@ public class PlanService {
     private final UsuarioRepository usuarioRepository;
 
     /**
-     * Quién puede mirar la historia clínica de quién (RNF-06). Se reutiliza el de
-     * HU-13 en vez de escribir aquí otra versión: un plan es un dato de la ficha,
+     * Quién puede mirar la historia clínica de quién. Se reutiliza el de
+     * la ficha en vez de escribir aquí otra versión: un plan es un dato de la ficha,
      * y dos respuestas distintas a «este profesional puede ver a esta persona»
      * serían dos reglas que se desincronizan. Es el mismo préstamo entre dominios
      * que {@code OdontologoOwnershipGuard} hace con horarios y bloqueos.
@@ -138,7 +138,7 @@ public class PlanService {
         Ficha ficha = fichaRepository.findById(peticion.getPacienteId())
                 .orElseThrow(() -> new ResourceNotFoundException("Paciente no encontrado"));
 
-        // RNF-06, y va justo aquí: después del 404 de la ficha inexistente y antes
+        // La confidencialidad de la ficha va justo aquí: después del 404 de la ficha inexistente y antes
         // de tocar nada más. Negar el acceso a una ficha que no existe mandaría a
         // buscar un permiso en vez de una errata —la misma razón que ya está
         // escrita en PacienteService.obtener—, y comprobarlo después de resolver
@@ -167,7 +167,7 @@ public class PlanService {
         } catch (DataIntegrityViolationException e) {
             if (ConflictoDePlanActivo.esPlanActivoDuplicado(e)) {
                 throw new IllegalStateException("El paciente ya tiene un plan activo de "
-                        + tratamiento.getNombre() + " (RN-13). Suspenda el que está en curso"
+                        + tratamiento.getNombre() + ". Suspenda el que está en curso"
                         + " antes de planificar otro.");
             }
             throw e;
@@ -197,7 +197,7 @@ public class PlanService {
             // Suspender dos veces no es idempotente: silenciarlo ocultaría que
             // otro ya lo hizo, y el motivo que quedó registrado no es este.
             throw new IllegalStateException("El plan ya está suspendido y no puede suspenderse"
-                    + " de nuevo (RN-12).");
+                    + " de nuevo.");
         }
 
         plan.suspender(motivo);
@@ -273,14 +273,14 @@ public class PlanService {
     }
 
     /**
-     * Los planes de un paciente, para pintarlos en su ficha (HU-13 · RF-08).
+     * Los planes de un paciente, para pintarlos en su ficha.
      *
      * <p><strong>La autorización se resuelve aquí</strong>, con
      * {@link PacienteAccessGuard#verificarLectura(UUID)}: un plan lleva el nombre
      * del paciente, así que este listado es una lectura de la historia clínica y
-     * cae bajo RNF-06 exactamente igual que la ficha. Sin esta línea, cualquier
+     * cae bajo la misma protección que la ficha. Sin esta línea, cualquier
      * odontólogo podía enumerar los planes de personas a las que nunca atendió,
-     * que es justo el 403 que HU-13 devuelve en esa misma situación.
+     * que es justo el 403 que la ficha devuelve en esa misma situación.
      *
      * <p>Efecto de borde deliberado: para un ODONTOLOGO, un {@code fichaId} que no
      * existe da 403 y no una lista vacía, porque el guard pregunta por el vínculo
@@ -385,11 +385,11 @@ public class PlanService {
     }
 
     // ------------------------------------------------------------------
-    // Autorización · RNF-04
+    // Autorización
     // ------------------------------------------------------------------
 
     /**
-     * Quién planifica, con la misma forma que {@code AutorDeLaReserva} en HU-14:
+     * Quién planifica, con la misma forma que {@code AutorDeLaReserva}:
      *
      * <table>
      *   <caption>Quién puede planificar en nombre de quién</caption>
@@ -423,7 +423,7 @@ public class PlanService {
 
         if (odontologoId != null) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-                    "Solo puede planificar en su propio nombre (RNF-04).");
+                    "Solo puede planificar en su propio nombre.");
         }
         return registroDelOdontologoAutenticado(auth);
     }
@@ -434,7 +434,7 @@ public class PlanService {
      *
      * <p>El criterio 4 solo habla del 403 al crear, así que esta es la lectura
      * conservadora: un plan es una indicación clínica firmada por alguien, y
-     * RNF-04 exige que ningún recurso «exponga datos de un tercero» ni responda a
+     * ningún recurso debe exponer datos de un tercero ni responder a
      * quien no le corresponde. Si más adelante se quiere que cualquier odontólogo
      * pueda suspender el plan de otro, es una decisión de producto que hay que
      * escribir, no un descuido que haya que aprovechar.
@@ -455,13 +455,13 @@ public class PlanService {
 
     /**
      * El registro de odontólogo de quien llama. Se llega por la ficha, que es lo
-     * que RN-11 comparte entre la cuenta y el registro; una cuenta sin ficha no
+     * que comparten la cuenta y el registro; una cuenta sin ficha no
      * resuelve a ningún profesional.
      */
     private Odontologo registroDelOdontologoAutenticado(Authentication auth) {
         if (!tieneAutoridad(auth, ODONTOLOGO)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-                    "Su rol no puede planificar tratamientos (RNF-04).");
+                    "Su rol no puede planificar tratamientos.");
         }
         UUID usuarioId;
         try {
@@ -521,7 +521,7 @@ public class PlanService {
     }
 
     /**
-     * La ficha puede no tener nombre: RF-06 admite darla de alta con el documento
+     * La ficha puede no tener nombre: se admite darla de alta con el documento
      * mientras se completan los datos. En ese caso identifica el número de
      * historia, que sí es obligatorio. Es la misma regla que usa la agenda.
      */

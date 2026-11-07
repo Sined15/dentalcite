@@ -34,7 +34,7 @@ public class VentanaDeCancelacion {
 
     public String motivoDelRechazo() {
         return "Solo puede cancelar por su cuenta hasta " + antelacionCancelacion.toHours()
-                + " horas antes del inicio (RN-06). Contacte con la recepción de la clínica"
+                + " horas antes del inicio. Contacte con la recepción de la clínica"
                 + " para cancelar esta cita.";
     }
 

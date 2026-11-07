@@ -47,7 +47,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * HU-15 de extremo a extremo: «ver mis citas y cancelar la que ya no podré
+ * La cita propia de extremo a extremo: «ver mis citas y cancelar la que ya no podré
  * atender».
  *
  * <p>Las citas se siembran directamente en la base en vez de reservarlas por la
@@ -154,11 +154,11 @@ class CitasDelPacienteIntegrationTest {
 
     /**
      * Siembra una cita saltándose la reserva, que es lo único que permite
-     * construir los escenarios de RN-06.
+     * construir los escenarios de la ventana de cancelación.
      *
      * @param empiezaEnHoras dentro de cuánto empieza; negativo para el pasado
      * @param reservadaHaceHoras hace cuánto se pidió
-     * @param autor quién la pidió, o {@code null} para una anterior a HU-14
+     * @param autor quién la pidió, o {@code null} para una anterior a registrar el autor
      */
     private Cita sembrar(Ficha deQuien, long empiezaEnHoras, long reservadaHaceHoras,
             UUID autor, String estado) {
@@ -179,7 +179,7 @@ class CitasDelPacienteIntegrationTest {
         // false`, de modo que Hibernate no la incluye en ningún UPDATE: para
         // simular una reserva antigua hay que escribirla por debajo del mapeo.
         // Es deliberado que en producción no se pueda tocar —de ahí depende la
-        // excepción de RN-06—, así que la trampa se queda aquí.
+        // excepción de la ventana—, así que la trampa se queda aquí.
         jdbcTemplate.update("UPDATE citas SET creado_en = ? WHERE id = ?",
                 java.sql.Timestamp.from(OffsetDateTime.now(ZONA)
                         .minusHours(reservadaHaceHoras).toInstant()),
@@ -273,7 +273,7 @@ class CitasDelPacienteIntegrationTest {
 
     @Test
     void misCitas_marcaCadaFilaConSiElPacientePuedeCancelarla() throws Exception {
-        // RN-06 calculada por el servidor: es lo que el portal obedece para pintar
+        // La ventana calculada por el servidor: es lo que el portal obedece para pintar
         // el botón, en vez de reimplementar la regla con otro reloj.
         sembrar(fichaAna, 48, 72, anaId, Cita.ESTADO_CONFIRMADA);
 
@@ -303,7 +303,7 @@ class CitasDelPacienteIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.estado").value("CANCELADA"));
 
-        // RF-21: la transición queda con fecha, usuario y motivo.
+        // La transición queda con fecha, usuario y motivo.
         var bitacora = historialRepository.findByCitaIdOrderByOcurridoEnAsc(cita.getId());
         org.junit.jupiter.api.Assertions.assertEquals(1, bitacora.size());
         org.junit.jupiter.api.Assertions.assertEquals("CANCELADA", bitacora.get(0).getEstadoNuevo());
@@ -312,7 +312,7 @@ class CitasDelPacienteIntegrationTest {
     }
 
     // ------------------------------------------------------------------
-    // Criterio 3 · el 422 de RN-06
+    // Criterio 3 · el 422 de la ventana
     // ------------------------------------------------------------------
 
     @Test
@@ -327,7 +327,7 @@ class CitasDelPacienteIntegrationTest {
 
     @Test
     void cancelar_esaMismaCita_siLaCancelaRecepcion_seCancelaSinVentana() throws Exception {
-        // HU-11 no cambia: el mostrador atiende precisamente la cancelación de
+        // Recepción no cambia: el mostrador atiende precisamente la cancelación de
         // última hora que el paciente ya no puede hacer.
         Cita cita = sembrar(fichaAna, 12, 24 * 7, anaId, Cita.ESTADO_CONFIRMADA);
 
@@ -359,7 +359,7 @@ class CitasDelPacienteIntegrationTest {
     }
 
     // ------------------------------------------------------------------
-    // Criterio 5 · RNF-04, sin revelar que la cita existe
+    // Criterio 5, sin revelar que la cita existe
     // ------------------------------------------------------------------
 
     @Test
@@ -391,7 +391,7 @@ class CitasDelPacienteIntegrationTest {
     }
 
     // ------------------------------------------------------------------
-    // RN-09 sigue mandando
+    // El ciclo de estados sigue mandando
     // ------------------------------------------------------------------
 
     @Test

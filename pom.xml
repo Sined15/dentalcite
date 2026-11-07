@@ -149,8 +149,8 @@
 							La clave de desarrollo va aqui y no en application.yml por la
 							misma razon que la de surefire: el pom no se empaqueta en el
 							jar, asi que el artefacto que se despliega sigue sin traer
-							secreto y sigue negandose a arrancar sin JWT_SECRET (RNF-11:
-							una sola orden en local, sin secreto versionado).
+							secreto y sigue negandose a arrancar sin JWT_SECRET: una sola
+							orden en local, sin secreto versionado.
 						-->
 						<id>default-cli</id>
 						<configuration>

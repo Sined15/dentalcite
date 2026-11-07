@@ -28,9 +28,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Cuarto criterio de HU-12: «dada esa ficha, cuando el paciente se registre
+ * Cuarto criterio del alta presencial: «dada esa ficha, cuando el paciente se registre
  * después en el portal con el mismo documento, entonces quedará vinculada en
- * lugar de duplicarse» (HU-02, RN-10).
+ * lugar de duplicarse».
  *
  * <p>La lógica ya vivía en {@code AuthService.registrarPaciente}; lo que no
  * existía era la otra mitad del recorrido —una ficha nacida en el mostrador— ni
@@ -94,7 +94,7 @@ class VinculacionDePacienteIntegrationTest {
                                 """.formatted(documento, documento)))
                 .andExpect(status().isCreated());
 
-        // 3. Es la misma ficha, con su número de historia intacto: RN-10 lo
+        // 3. Es la misma ficha, con su número de historia intacto: se
         //    declara inmutable, y duplicarla partiría en dos la historia clínica.
         Ficha ficha = fichaRepository.findByTipoDocumentoAndDocumento("DNI", documento).orElseThrow();
         assertEquals(fichaId, ficha.getId());

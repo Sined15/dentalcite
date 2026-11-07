@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Los criterios de aceptación de HU-08, ejercidos sobre el cálculo desnudo: sin
+ * Los criterios de aceptación, ejercidos sobre el cálculo desnudo: sin
  * Spring, sin Mockito y sin base de datos. El motor no tiene reloj propio ni
  * repositorios justamente para que estas pruebas sean aritmética de calendario y
  * no dependan de qué día se ejecuten.
@@ -31,7 +31,7 @@ class MotorDeFranjasTest {
 
     private static final ZoneId ZONA = ZoneId.of("America/Lima");
     /**
-     * RN-17: los umbrales son configuración, así que la prueba los construye en
+     * Los umbrales son configuración, así que la prueba los construye en
      * vez de heredarlos de una constante. Estos son los valores por defecto.
      */
     private static final ReglasDeReserva REGLAS = new ReglasDeReserva(2, 90, 3);
@@ -93,7 +93,7 @@ class MotorDeFranjasTest {
         private final Map<UUID, List<Intervalo>> bloqueosConsultorio = new HashMap<>();
         private Set<LocalDate> feriados = Set.of();
         private List<UUID> operativos = consultorios;
-        /** Muy anterior al lunes de prueba: la ventana de RN-05 no estorba salvo que se pruebe. */
+        /** Muy anterior al lunes de prueba: la ventana de reserva no estorba salvo que se pruebe. */
         private OffsetDateTime ahora = enLima(LUNES.minusDays(7), "08:00");
 
         AgendaBuilder duracion(int minutos) {
@@ -166,7 +166,7 @@ class MotorDeFranjasTest {
     }
 
     // ------------------------------------------------------------------
-    // CA-1 · RN-04: barrido de quince minutos y bloques contiguos
+    // CA-1: barrido de quince minutos y bloques contiguos
     // ------------------------------------------------------------------
 
     @Test
@@ -226,7 +226,7 @@ class MotorDeFranjasTest {
     }
 
     // ------------------------------------------------------------------
-    // CA-4 · RN-03: horario declarado y bloqueos del odontólogo
+    // CA-4: horario declarado y bloqueos del odontólogo
     // ------------------------------------------------------------------
 
     @Test
@@ -258,7 +258,7 @@ class MotorDeFranjasTest {
 
     @Test
     void calcular_enFeriado_noProponeNingunaFranja() {
-        // RN-03: el feriado es un bloqueo general, aunque el horario esté declarado.
+        // El feriado es un bloqueo general, aunque el horario esté declarado.
         List<LocalTime> inicios = agenda()
                 .feriados(LUNES)
                 .iniciosDel(LUNES);
@@ -267,7 +267,7 @@ class MotorDeFranjasTest {
     }
 
     // ------------------------------------------------------------------
-    // CA-5 y CA-6 · RN-02 y RF-14: el pool de consultorios
+    // CA-5 y CA-6: el pool de consultorios
     // ------------------------------------------------------------------
 
     @Test
@@ -296,7 +296,7 @@ class MotorDeFranjasTest {
 
     @Test
     void calcular_conElUltimoConsultorioBloqueadoYLosOtrosOcupados_noOfreceEsaFranja() {
-        // RN-02 y RN-03 se combinan: da igual si el consultorio está ocupado por una
+        // Consultorios y bloqueos se combinan: da igual si el consultorio está ocupado por una
         // cita o fuera de servicio por un bloqueo, deja de contar igual.
         Intervalo tramo = intervalo(LUNES, "09:00", "13:00");
         List<LocalTime> inicios = agenda()
@@ -318,7 +318,7 @@ class MotorDeFranjasTest {
     }
 
     // ------------------------------------------------------------------
-    // RN-05: la ventana de reserva
+    // La ventana de reserva
     // ------------------------------------------------------------------
 
     @Test

@@ -164,11 +164,11 @@ public class CitaService {
         OffsetDateTime ahora = OffsetDateTime.now(zona);
         if (reglas.demasiadoPronto(inicio, ahora)) {
             throw new ReglaIncumplidaException("La cita debe reservarse con al menos "
-                    + reglas.antelacionMinima().toHours() + " horas de antelación (RN-05).");
+                    + reglas.antelacionMinima().toHours() + " horas de antelación.");
         }
         if (reglas.demasiadoTarde(inicio, ahora)) {
             throw new ReglaIncumplidaException("No se puede reservar a más de "
-                    + reglas.horizonteMaximo().getDays() + " días vista (RN-05).");
+                    + reglas.horizonteMaximo().getDays() + " días vista.");
         }
     }
 
@@ -176,7 +176,7 @@ public class CitaService {
         long activas = citaRepository.countActivasDeFicha(fichaId);
         if (activas >= reglas.maximoActivasPorPaciente()) {
             throw new IllegalStateException("Ya tienes " + activas
-                    + " citas activas, el máximo permitido (RN-07). Cancela una antes de reservar otra.");
+                    + " citas activas, el máximo permitido. Cancela una antes de reservar otra.");
         }
     }
 

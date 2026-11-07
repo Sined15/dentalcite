@@ -75,12 +75,10 @@ class ContratoOpenApiIntegrationTest {
                 "/api/v1/odontologos/{odontologoId}/horarios/{horarioId}",
                 "/api/v1/bloqueos", "/api/v1/bloqueos/{id}",
                 "/api/v1/consultorios",
-                // Sprint 2
                 "/api/v1/disponibilidad",
                 "/api/v1/citas",
                 "/api/v1/citas/{id}/cancelar",
                 "/api/v1/citas/{id}/historial",
-                // Sprint 3
                 "/api/v1/citas/mias",
                 "/api/v1/citas/pendientes-cierre",
                 "/api/v1/citas/{id}/resultado",

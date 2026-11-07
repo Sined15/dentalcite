@@ -41,8 +41,8 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * La orquestación de HU-08: validación del rango, resolución del tratamiento,
- * selección de odontólogos por especialidad (RN-08) y uso de la caché. El cálculo
+ * La orquestación de la consulta: validación del rango, resolución del tratamiento,
+ * selección de odontólogos por especialidad y uso de la caché. El cálculo
  * en sí se prueba desnudo en {@link MotorDeFranjasTest}.
  */
 @ExtendWith(MockitoExtension.class)
@@ -70,7 +70,7 @@ class DisponibilidadServiceTest {
 
     @BeforeEach
     void setUp() {
-        // RN-17: los umbrales llegan por configuracion; aqui se usan los de defecto.
+        // Los umbrales llegan por configuracion; aqui se usan los de defecto.
         disponibilidadService = new DisponibilidadService(tratamientoRepository, odontologoRepository,
                 horarioRepository, citaRepository, bloqueoRepository, consultorioRepository,
                 feriadoRepository, franjasCache, new ReglasDeReserva(2, 90, 3), "America/Lima", 14);
@@ -90,7 +90,7 @@ class DisponibilidadServiceTest {
                 .build();
 
         // Un rango futuro y estable: el motor descarta lo que caiga fuera de la
-        // ventana de RN-05, y aquí solo se comprueba la orquestación.
+        // ventana de reserva, y aquí solo se comprueba la orquestación.
         desde = LocalDate.now().plusDays(3);
         hasta = desde.plusDays(6);
     }
@@ -123,7 +123,7 @@ class DisponibilidadServiceTest {
 
     @Test
     void consultar_conRangoMayorQueElMaximo_lanzaIllegalArgument() {
-        // RNF-01 fija el umbral sobre catorce días; quince ya no se sirven.
+        // Se fija el umbral sobre catorce días; quince ya no se sirven.
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
                 () -> disponibilidadService.consultar(tratamientoId, null, desde, desde.plusDays(14)));
 
@@ -162,7 +162,7 @@ class DisponibilidadServiceTest {
 
     @Test
     void consultar_conTratamientoDadoDeBaja_lanzaResourceNotFound() {
-        // No se agenda contra un tratamiento retirado del catálogo (RN-12).
+        // No se agenda contra un tratamiento retirado del catálogo.
         tratamiento.setActivo(false);
         when(tratamientoRepository.findWithEspecialidadById(tratamientoId)).thenReturn(Optional.of(tratamiento));
 
@@ -171,7 +171,7 @@ class DisponibilidadServiceTest {
     }
 
     // ------------------------------------------------------------------
-    // RN-08 · selección de odontólogos
+    // Selección de odontólogos
     // ------------------------------------------------------------------
 
     @Test
@@ -188,7 +188,7 @@ class DisponibilidadServiceTest {
 
     @Test
     void consultar_conOdontologoQueNoPoseeLaEspecialidad_devuelveAgendaVacia() {
-        // No es un error del cliente: es que ese odontólogo no atiende eso (RN-08).
+        // No es un error del cliente: es que ese odontólogo no atiende eso.
         tratamientoExiste();
         Odontologo otro = Odontologo.builder()
                 .id(odontologoId).cop("COP-90002").nombres("Ana").apellidos("Ruiz")

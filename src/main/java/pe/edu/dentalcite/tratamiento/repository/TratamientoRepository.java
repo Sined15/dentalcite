@@ -25,15 +25,15 @@ public interface TratamientoRepository extends JpaRepository<Tratamiento, UUID> 
     boolean existsByEspecialidadIdAndActivoTrue(UUID especialidadId);
 
     /**
-     * El motor de disponibilidad (HU-08) necesita la especialidad exigida por el
-     * tratamiento para aplicar RN-08, y la resuelve fuera de toda transacción de
+     * El motor de disponibilidad necesita la especialidad exigida por el
+     * tratamiento para filtrar a los odontólogos, y la resuelve fuera de toda transacción de
      * escritura: sin el grafo, el proxy LAZY estallaría al leerla.
      */
     @EntityGraph(attributePaths = {"especialidad"})
     Optional<Tratamiento> findWithEspecialidadById(UUID id);
 
     /**
-     * HU-06 (v4): los tratamientos que la portada anuncia, y los de una
+     * Los tratamientos que la portada anuncia, y los de una
      * especialidad en su detalle. Solo los activos, y con la especialidad en el
      * grafo por la misma razón que arriba: el DTO público la lee fuera de la
      * transacción.

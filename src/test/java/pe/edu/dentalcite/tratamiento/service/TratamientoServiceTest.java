@@ -139,7 +139,7 @@ class TratamientoServiceTest {
 
     @Test
     void actualizarTratamiento_conDuracionNoMultiploDe15_arrojaIllegalArgument() {
-        // RN-04 se aplica igual al actualizar que al crear.
+        // La regla de duración se aplica igual al actualizar que al crear.
         TratamientoRequestDTO req = new TratamientoRequestDTO();
         req.setCodigo("TR-001");
         req.setNombre("Limpieza");

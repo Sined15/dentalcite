@@ -40,14 +40,14 @@ public class AutorDeLaReserva {
             return enNombreDeOtro(auth, pacienteId);
         }
         throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-                "Su rol no puede reservar citas (RNF-04).");
+                "Su rol no puede reservar citas.");
     }
 
     private Reserva paraSiMismo(Authentication auth, UUID pacienteId) {
         if (pacienteId != null) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,
                     "Solo puede reservar para usted mismo; para reservar en nombre de otra persona"
-                            + " diríjase a recepción (RNF-04).");
+                            + " diríjase a recepción.");
         }
         Usuario usuario = usuarioAutenticado(auth);
         if (usuario.getFicha() == null) {

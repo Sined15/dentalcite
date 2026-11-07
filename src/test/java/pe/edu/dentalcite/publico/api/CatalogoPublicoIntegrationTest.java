@@ -32,7 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * HU-06 (v4) · El catálogo clínico sin sesión.
+ * El catálogo clínico sin sesión.
  *
  * <p>Ninguna prueba lleva {@code @WithMockUser}, y esa ausencia es el objeto de la
  * clase: lo que se comprueba es justamente que la API responde a quien no se ha

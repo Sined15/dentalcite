@@ -42,7 +42,7 @@ import static org.springframework.security.test.web.servlet.setup.SecurityMockMv
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 /**
- * RNF-02, la parte que faltaba: «la reserva de cita, la consulta de citas y
+ * El rendimiento, la parte que faltaba: «la reserva de cita, la consulta de citas y
  * <strong>la consulta de ficha</strong> responderán con p95 ≤ 1 s bajo diez
  * usuarios concurrentes». Las dos primeras las mide
  * {@code cita/api/ReservaRendimientoIntegrationTest}; la ficha y la búsqueda que
@@ -53,7 +53,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
  * —un {@code LIKE '%…%'} recorrería la tabla— y que {@code tieneCuenta} se
  * resuelva con una consulta por página y no con una por fila.
  *
- * <p>Como las de HU-08 y HU-10, no corre en cada construcción: sembrar
+ * <p>Como las de disponibilidad y reserva, no corre en cada construcción: sembrar
  * doscientas fichas y medir alarga la build y una máquina cargada la volvería
  * intermitente. {@code ./mvnw verify "-Dperf=true"} la activa.
  */
@@ -112,7 +112,7 @@ class PacienteRendimientoIntegrationTest {
     /**
      * Sin esto se mediría el arranque en frío —cadena de filtros, planes de
      * Hibernate, serializadores— y no el tiempo de respuesta de régimen
-     * permanente, que es lo que RNF-02 fija como espera aceptable en un
+     * permanente, que es lo que se fija como espera aceptable en un
      * mostrador.
      */
     private void calentar(Supplier<Integer> peticion) {

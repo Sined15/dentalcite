@@ -42,7 +42,7 @@ public class HorarioServiceTest {
     @Mock
     private UsuarioRepository usuarioRepository;
 
-    // HU-08: el servicio invalida la cache de franjas al tocar la agenda. Se
+    // El servicio invalida la cache de franjas al tocar la agenda. Se
     // simula para que estas pruebas sigan siendo del servicio y no de Redis.
     @Mock
     private pe.edu.dentalcite.disponibilidad.service.FranjasCache franjasCache;
@@ -209,7 +209,7 @@ public class HorarioServiceTest {
 
     @Test
     void listarHorariosPorOdontologo_comoOtroOdontologo_falla() {
-        // HU-07 / RNF-04: la agenda declarada por un colega no es consultable.
+        // La agenda declarada por un colega no es consultable.
         UUID otroUsuarioId = UUID.randomUUID();
         mockSecurityContext(otroUsuarioId.toString(), "SCOPE_ODONTOLOGO");
         when(odontologoRepository.findById(odontologoId)).thenReturn(Optional.of(odontologo));

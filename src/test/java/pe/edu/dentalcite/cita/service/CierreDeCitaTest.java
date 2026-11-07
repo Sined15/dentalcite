@@ -44,7 +44,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Las reglas de HU-16, una por prueba. La autorización de propiedad se delega en
+ * Las reglas del cierre, una por prueba. La autorización de propiedad se delega en
  * {@code OdontologoOwnershipGuard}, que ya tiene las suyas; aquí se fija que se
  * la consulte y en qué orden respecto del estado.
  */
@@ -108,7 +108,7 @@ class CierreDeCitaTest {
     }
 
     // ------------------------------------------------------------------
-    // Criterios 1 y 2 · las dos transiciones de RN-09
+    // Criterios 1 y 2 · las dos transiciones del cierre
     // ------------------------------------------------------------------
 
     @Test
@@ -130,7 +130,7 @@ class CierreDeCitaTest {
 
     @Test
     void registrarResultado_escribeLaTransicionConSuResponsable() {
-        // RF-21: «cada transicion con fecha, usuario y motivo». La fecha la pone
+        // «cada transicion con fecha, usuario y motivo». La fecha la pone
         // la base con su valor por defecto; el usuario, esta prueba.
         Cita cita = cita(Cita.ESTADO_CONFIRMADA, 2);
         Usuario recepcionista = Usuario.builder().id(recepcionistaId).rol("RECEPCIONISTA")
@@ -144,7 +144,7 @@ class CierreDeCitaTest {
         assertEquals("CONFIRMADA", fila.getValue().getEstadoAnterior());
         assertEquals("ATENDIDA", fila.getValue().getEstadoNuevo());
         assertEquals(recepcionistaId, fila.getValue().getUsuario().getId());
-        // Sin motivo: RF-22 no pide ninguno y el resultado se explica solo.
+        // Sin motivo: no se pide ninguno y el resultado se explica solo.
         assertNull(fila.getValue().getMotivo());
     }
 
@@ -192,7 +192,7 @@ class CierreDeCitaTest {
     }
 
     // ------------------------------------------------------------------
-    // Criterio 3 · un estado final no se reescribe (RN-09)
+    // Criterio 3 · un estado final no se reescribe
     // ------------------------------------------------------------------
 
     @Test
@@ -208,7 +208,7 @@ class CierreDeCitaTest {
 
     @Test
     void registrarResultado_sobreUnaCitaYaAtendida_lanzaIllegalState() {
-        // Ni siquiera para corregirse: RN-09 no admite retornos.
+        // Ni siquiera para corregirse: el ciclo de estados no admite retornos.
         Cita cita = cita(Cita.ESTADO_ATENDIDA, 2);
 
         assertThrows(IllegalStateException.class,
@@ -280,7 +280,7 @@ class CierreDeCitaTest {
     }
 
     // ------------------------------------------------------------------
-    // Criterio 5 · RNF-04
+    // Criterio 5
     // ------------------------------------------------------------------
 
     @Test
@@ -329,7 +329,7 @@ class CierreDeCitaTest {
 
     @Test
     void registrarResultado_laPropiedadSeCompruebaAntesQueElEstado() {
-        // RNF-04: si el 409 saliera primero, un odontologo ajeno averiguaria por
+        // Si el 409 saliera primero, un odontologo ajeno averiguaria por
         // el codigo de respuesta en que estado esta una cita que no es suya.
         Cita cita = cita(Cita.ESTADO_CANCELADA, 2);
         UUID otroId = UUID.randomUUID();

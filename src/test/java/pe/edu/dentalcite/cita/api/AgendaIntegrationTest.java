@@ -56,13 +56,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * HU-11 de extremo a extremo contra PostgreSQL y Redis reales: la agenda que ve
- * recepción (RF-18), la cancelación sin ventana (RF-20) y la bitácora (RF-21).
+ * La agenda y la cancelación de extremo a extremo contra PostgreSQL y Redis reales: la agenda que ve
+ * recepción, la cancelación sin ventana y la bitácora.
  *
  * <p>La prueba que más aporta es
  * {@link #cancelar_devuelveLaFranjaALaOfertaDeInmediato()}: es la única que
  * ejercita de verdad la invalidación de la caché de franjas, que es lo que hace
- * cierto el «de inmediato» de RN-06.
+ * cierto el «de inmediato» de la cancelación.
  */
 @SpringBootTest
 @ActiveProfiles("test")
@@ -266,7 +266,7 @@ class AgendaIntegrationTest {
     }
 
     // ------------------------------------------------------------------
-    // RF-18 · la agenda del día
+    // La agenda del día
     // ------------------------------------------------------------------
 
     @Test
@@ -398,7 +398,7 @@ class AgendaIntegrationTest {
     }
 
     // ------------------------------------------------------------------
-    // RF-20 · la cancelación
+    // La cancelación
     // ------------------------------------------------------------------
 
     @Test
@@ -411,7 +411,7 @@ class AgendaIntegrationTest {
                 .andExpect(jsonPath("$.estado").value("CANCELADA"))
                 .andExpect(jsonPath("$.codigo").value(codigo));
 
-        // RN-12: la fila sigue ahi, entera.
+        // La fila sigue ahi, entera.
         Cita cita = citaRepository.findById(citaId).orElseThrow();
         assertEquals("CANCELADA", cita.getEstado());
         assertEquals("El paciente reprograma", cita.getMotivoCancelacion());
@@ -422,7 +422,7 @@ class AgendaIntegrationTest {
     @Test
     void cancelar_dentroDeLasVeinticuatroHoras_seCancelaIgual() throws Exception {
         // Recepcion no tiene ventana. Se fabrica una cita que empieza en una hora
-        // moviendola en la base: reservarla seria imposible, porque RN-05 exige
+        // moviendola en la base: reservarla seria imposible, porque la ventana de reserva exige
         // dos horas de antelacion al *reservar*, no al cancelar.
         UUID citaId = reservar(odontologoId, LocalTime.of(9, 0));
         Cita cita = citaRepository.findById(citaId).orElseThrow();
@@ -479,7 +479,7 @@ class AgendaIntegrationTest {
 
     @Test
     void cancelar_devuelveLaFranjaALaOfertaDeInmediato() throws Exception {
-        // RN-06 y el criterio de HU-11. Es la prueba que ejercita de verdad la
+        // Es la prueba que ejercita de verdad la
         // invalidacion de la cache de franjas: sin ella, la consulta seguiria
         // sirviendo la respuesta cacheada hasta que caducase su TTL.
         assertTrue(iniciosOfrecidos(odontologoId).contains("09:00:00"));
@@ -507,7 +507,7 @@ class AgendaIntegrationTest {
 
     @Test
     void cancelar_noConsumeLaCuotaDeRn07() throws Exception {
-        // RN-07 cuenta activas, y una cancelada no lo es: tras cancelar se puede
+        // El tope cuenta activas, y una cancelada no lo es: tras cancelar se puede
         // volver a reservar aunque se hubiera llegado al tope.
         UUID primera = reservar(odontologoId, LocalTime.of(9, 0));
         reservar(odontologoId, LocalTime.of(9, 30));
@@ -520,7 +520,7 @@ class AgendaIntegrationTest {
     }
 
     // ------------------------------------------------------------------
-    // RF-21 · la bitácora
+    // La bitácora
     // ------------------------------------------------------------------
 
     @Test
@@ -533,7 +533,7 @@ class AgendaIntegrationTest {
                 .andExpect(status().isOk())
                 // Solo la cancelacion: el alta no se registra, porque su fila hija
                 // bloqueaba la cita recien insertada y provocaba interbloqueos en
-                // el camino disputado de HU-10. Cuando nacio la cita lo dice
+                // el camino disputado de la reserva. Cuando nacio la cita lo dice
                 // `citas.creado_en`; quien la cancelo, solo esto.
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].estadoAnterior").value("CONFIRMADA"))
@@ -552,12 +552,12 @@ class AgendaIntegrationTest {
     }
 
     // ------------------------------------------------------------------
-    // RNF-04 · quién no puede
+    // Quién no puede
     // ------------------------------------------------------------------
 
     @Test
     void consultarAgenda_comoPaciente_devuelve403() throws Exception {
-        // Que el paciente vea *sus* citas es HU-15, y por otra ruta: esta expone
+        // Que el paciente vea *sus* citas va por otra ruta: esta expone
         // la agenda de toda la clinica.
         consultarAgenda("SCOPE_PACIENTE", pacienteUsuarioId).andExpect(status().isForbidden());
     }
@@ -579,8 +579,8 @@ class AgendaIntegrationTest {
 
     @Test
     void cancelar_comoPacienteQueNoEsElTitular_devuelve403() throws Exception {
-        // Hasta HU-15 el 403 alcanzaba a todo PACIENTE, incluido el titular. Ahora
-        // el titular puede cancelar la suya dentro de la ventana de RN-06 —eso lo
+        // Antes el 403 alcanzaba a todo PACIENTE, incluido el titular. Ahora
+        // el titular puede cancelar la suya dentro de la ventana de cancelación —eso lo
         // cubre CitasDelPacienteIntegrationTest—, y lo que sigue siendo 403 es la
         // cita de otro. Esta cuenta no tiene ficha, así que ninguna es suya.
         UUID citaId = reservar(odontologoId, LocalTime.of(9, 0));

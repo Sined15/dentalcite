@@ -28,10 +28,10 @@ import static org.mockito.Mockito.when;
 
 /**
  * El bloqueo que impide que dos pacientes elijan al mismo odontólogo, a la misma
- * hora, en el mismo instante (HU-10).
+ * hora, en el mismo instante.
  *
  * <p>Lo que más importa aquí es el tercer desenlace: <strong>Redis caído no puede
- * confundirse con franja ocupada</strong>. RNF-12 exige que Redis no sea la
+ * confundirse con franja ocupada</strong>. Hace falta que Redis no sea la
  * barrera única, así que sin Redis la reserva debe seguir su curso y dejar que la
  * restricción de exclusión de la base decida.
  */
@@ -80,7 +80,7 @@ class BloqueoDeFranjaTest {
 
     @Test
     void tomar_conRedisCaido_dejaSeguirPorqueLaGarantiaEsLaBase() {
-        // RNF-12. Si esto devolviera OCUPADO, Redis sería la barrera única y una
+        // Si esto devolviera OCUPADO, Redis sería la barrera única y una
         // caída dejaría la clínica sin poder reservar.
         when(valueOperations.setIfAbsent(anyString(), anyString(), any(Duration.class)))
                 .thenThrow(new RedisConnectionFailureException("caído"));

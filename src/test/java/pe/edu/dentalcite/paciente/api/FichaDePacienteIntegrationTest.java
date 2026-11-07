@@ -32,10 +32,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Criterios 2, 3 y 4 de HU-13 (RF-08): la ficha con sus alergias y sus citas, su
+ * Criterios 2, 3 y 4 de la ficha: la ficha con sus alergias y sus citas, su
  * corrección, y quién puede ver la de quién.
  *
- * <p>El reparto que se comprueba es el que RF-08 declara: «Recepcionista y
+ * <p>El reparto que se comprueba es el declarado: «Recepcionista y
  * Administrador (edición); Odontólogo y Paciente (lectura)».
  */
 @SpringBootTest
@@ -82,7 +82,7 @@ class FichaDePacienteIntegrationTest {
                 .andExpect(jsonPath("$.numeroHistoria").value(escenario.pacienteConCuenta.getNumeroHistoria()))
                 .andExpect(jsonPath("$.alergias").value("Penicilina"))
                 // Una pasada (ATENDIDA), una futura (CONFIRMADA) y la CANCELADA:
-                // la ficha las muestra todas, que es lo que RF-20 espera de ella.
+                // la ficha las muestra todas, que es lo que se espera de ella.
                 .andExpect(jsonPath("$.citas.length()").value(3))
                 // En hora local de la clínica, no como el instante UTC de la base.
                 .andExpect(jsonPath("$.citas[0].zonaHoraria").isNotEmpty())
@@ -164,7 +164,7 @@ class FichaDePacienteIntegrationTest {
         mockMvc.perform(get(ficha()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nombres").value("Rosa María"))
-                // RN-10: el documento sigue siendo el mismo, no se edita.
+                // El documento sigue siendo el mismo, no se edita.
                 .andExpect(jsonPath("$.documento").value(escenario.pacienteConCuenta.getDocumento()));
     }
 
@@ -176,7 +176,7 @@ class FichaDePacienteIntegrationTest {
                 .andExpect(status().isBadRequest());
     }
 
-    /** RF-08: la edición es de recepción y administración, no del odontólogo. */
+    /** La edición es de recepción y administración, no del odontólogo. */
     @Test
     void actualizarFicha_comoOdontologo_devuelve403() throws Exception {
         mockMvc.perform(put(ficha())

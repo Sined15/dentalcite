@@ -33,7 +33,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * RNF-05 contra la base de datos real: «el sistema bloqueará la cuenta durante
+ * El bloqueo por intentos fallidos contra la base de datos real: «el sistema bloqueará la cuenta durante
  * cinco minutos tras tres intentos fallidos consecutivos», verificado —dice el
  * propio requisito— con una prueba de integración.
  *
@@ -42,7 +42,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * comprobaban la llamada a {@code save(...)} pero no el commit: {@code login} es
  * transaccional y termina lanzando una excepción no verificada, así que el
  * {@code UPDATE} del contador se revertía y PostgreSQL nunca guardaba nada. El
- * bloqueo sobrevivía solo en Redis, justo al revés de lo que RNF-05 y RNF-12
+ * bloqueo sobrevivía solo en Redis, justo al revés de lo que el bloqueo y la resiliencia
  * exigen. Aquí se lee la fila real después de que la petición ha terminado.
  */
 @SpringBootTest
@@ -117,7 +117,7 @@ class BloqueoPorIntentosFallidosIntegrationTest {
         Usuario usuario = crearCuenta();
         String correo = usuario.getCorreo();
 
-        // HU-03: «401, 401, y al tercero 423».
+        // «401, 401, y al tercero 423».
         login(correo, "incorrecta").andExpect(status().isUnauthorized());
         assertEquals(1, intentosFallidosEnBd(usuario.getId()), "el primer fallo debe quedar contado en la BD");
 
@@ -133,8 +133,8 @@ class BloqueoPorIntentosFallidosIntegrationTest {
 
     @Test
     void conElBloqueoSoloEnPostgreSQL_laContrasenaCorrectaSigueRecibiendo423() throws Exception {
-        // HU-03: «Dados tres intentos fallidos consecutivos, cuando lo intente de
-        // nuevo con la contraseña correcta, entonces recibiré 423». Y RNF-12: la
+        // «Dados tres intentos fallidos consecutivos, cuando lo intente de
+        // nuevo con la contraseña correcta, entonces recibiré 423». Y además: la
         // caché no puede ser la única barrera, así que se borra la marca de Redis
         // antes de reintentar y el rechazo debe seguir viniendo de PostgreSQL.
         Usuario usuario = crearCuenta();
@@ -151,7 +151,7 @@ class BloqueoPorIntentosFallidosIntegrationTest {
 
     @Test
     void alCaducarElBloqueo_laCuentaRecuperaSusTresIntentos() throws Exception {
-        // RNF-05 concede tres intentos por ventana. Con el contador arrastrado del
+        // Se conceden tres intentos por ventana. Con el contador arrastrado del
         // bloqueo anterior, el primer fallo posterior volvía a bloquear la cuenta.
         Usuario usuario = crearCuenta();
         String correo = usuario.getCorreo();

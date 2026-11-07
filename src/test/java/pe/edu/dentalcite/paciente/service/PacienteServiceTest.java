@@ -46,10 +46,10 @@ import static org.mockito.Mockito.when;
  * El servicio de pacientes sin Testcontainers: lo que no depende de HTTP ni del
  * esquema.
  *
- * <p>HU-12, RF-06 — de dónde sale el número de historia, qué se rechaza por
- * RN-10 y qué queda escrito del consentimiento (RNF-06).
+ * <p>De dónde sale el número de historia, qué se rechaza por
+ * documento duplicado y qué queda escrito del consentimiento.
  *
- * <p>HU-13, RF-07 y RF-08 — cómo se traduce el término de búsqueda, cuál de las
+ * <p>Cómo se traduce el término de búsqueda, cuál de las
  * dos consultas se emite según quién pregunte, y qué reemplaza el PUT (y qué no).
  */
 @ExtendWith(MockitoExtension.class)
@@ -99,7 +99,7 @@ class PacienteServiceTest {
 
         PacienteResponseDTO respuesta = pacienteService.registrar(solicitudValida());
 
-        // El correlativo sale de la secuencia, no de un conteo (RN-10).
+        // El correlativo sale de la secuencia, no de un conteo.
         assertEquals("HC-00042", respuesta.getNumeroHistoria());
         assertEquals("71234567", respuesta.getDocumento());
         assertEquals("Rosa", respuesta.getNombres());
@@ -144,7 +144,7 @@ class PacienteServiceTest {
     }
 
     /**
-     * RNF-06: «cada alta registrará el consentimiento informado con su fecha y la
+     * «cada alta registrará el consentimiento informado con su fecha y la
      * versión del texto». Y cuelga de la ficha, porque este paciente no tiene
      * cuenta de la que colgar: hasta V16 la fila no cabía en la tabla.
      */
@@ -167,7 +167,7 @@ class PacienteServiceTest {
         assertNull(consentimiento.getUsuario());
     }
 
-    // ---------- HU-13 ----------
+    // ---------- Búsqueda y ficha ----------
 
     private Ficha fichaDe(String nombres, String apellidos, String documento) {
         return Ficha.builder()
@@ -181,10 +181,10 @@ class PacienteServiceTest {
     }
 
     /**
-     * RF-07. El apellido se busca por prefijo en minusculas porque es lo unico
+     * El apellido se busca por prefijo en minusculas porque es lo unico
      * que el indice ix_fichas_apellidos puede resolver: montar el patron dentro
      * de la consulta dejaria a PostgreSQL recorriendo la tabla, que es justo lo
-     * que RNF-02 mide.
+     * que se mide.
      */
     @Test
     void buscar_comoRecepcion_pasaElTerminoYSuPrefijoEnMinusculas() {
@@ -201,7 +201,7 @@ class PacienteServiceTest {
         verify(citaRepository, never()).buscarPacientesDeOdontologo(any(), any(), any(), any());
     }
 
-    /** RNF-06: el odontologo busca solo entre las personas a las que ha atendido. */
+    /** El odontologo busca solo entre las personas a las que ha atendido. */
     @Test
     void buscar_comoOdontologo_usaLaConsultaRestringidaASusPacientes() {
         UUID fichaDelOdontologo = UUID.randomUUID();
@@ -242,7 +242,7 @@ class PacienteServiceTest {
                 captor.getValue().getSort());
     }
 
-    /** RF-08: la ficha lleva sus alergias y sus citas, y pasa por el guardian. */
+    /** La ficha lleva sus alergias y sus citas, y pasa por el guardian. */
     @Test
     void obtener_devuelveAlergiasYCitasTrasComprobarElAcceso() {
         Ficha ficha = fichaDe("Rosa", "Huaman", "71234567");
@@ -270,7 +270,7 @@ class PacienteServiceTest {
     }
 
     /**
-     * RN-10: el documento es la identidad del paciente. Que el PUT no lo toque no
+     * El documento es la identidad del paciente. Que el PUT no lo toque no
      * es un olvido; cambiarlo convertiria esta ficha en la de otra persona.
      */
     @Test

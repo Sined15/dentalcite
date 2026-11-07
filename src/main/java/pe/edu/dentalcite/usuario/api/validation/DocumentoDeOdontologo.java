@@ -16,7 +16,7 @@ import java.lang.annotation.Target;
 @Constraint(validatedBy = DocumentoDeOdontologo.Validador.class)
 public @interface DocumentoDeOdontologo {
 
-    String message() default "Una cuenta de rol ODONTOLOGO necesita el documento de la persona para crear su ficha (RN-11)";
+    String message() default "Una cuenta de rol ODONTOLOGO necesita el documento de la persona para crear su ficha";
 
     Class<?>[] groups() default {};
 
