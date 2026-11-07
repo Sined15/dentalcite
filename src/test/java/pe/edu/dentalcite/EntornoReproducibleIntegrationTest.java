@@ -9,15 +9,18 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 import pe.edu.dentalcite.bloqueo.domain.Bloqueo;
 import pe.edu.dentalcite.bloqueo.repository.BloqueoRepository;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
@@ -412,6 +415,74 @@ class EntornoReproducibleIntegrationTest {
                 """, Integer.class);
         assertEquals(1, soloCancelada == null ? -1 : soloCancelada,
                 "el paciente con la cita cancelada dejó de servir para enseñar que no cuenta");
+    }
+
+    /**
+     * En la base recién creada de las pruebas esa migración no mueve nada de día, así
+     * que pasar la suite no demostraría que coloca nada: aquí se envejece la agenda a
+     * propósito y se vuelve a ejecutar el script, como le ocurre a una base de
+     * trabajo. La transacción lo deshace todo al terminar.
+     */
+    @Test
+    @Transactional
+    void laAgendaEnvejecida_vuelveAColocarseAlrededorDeHoyYNoTocaLoHechoAMano() throws Exception {
+        jdbcTemplate.update("""
+                UPDATE citas c
+                SET inicio = c.inicio - INTERVAL '60 days',
+                    fin = c.fin - INTERVAL '60 days',
+                    creado_en = c.creado_en - INTERVAL '60 days',
+                    actualizado_en = c.actualizado_en - INTERVAL '60 days'
+                FROM odontologos o
+                WHERE o.id = c.odontologo_id AND o.cop = 'COP-10001'
+                  AND c.creado_en = c.inicio - INTERVAL '10 days'
+                """);
+        jdbcTemplate.update("""
+                UPDATE citas_historial h
+                SET ocurrido_en = h.ocurrido_en - INTERVAL '60 days'
+                FROM citas c
+                JOIN odontologos o ON o.id = c.odontologo_id AND o.cop = 'COP-10001'
+                WHERE c.id = h.cita_id AND c.creado_en = c.inicio - INTERVAL '10 days'
+                """);
+        assertEquals(0, citasDeLaSemilla("c.estado = 'CONFIRMADA' AND c.inicio > CURRENT_TIMESTAMP"),
+                "la agenda envejecida no debería tener nada por venir");
+
+        // Una cita hecha a mano en la misma fecha: su creado_en no lleva la huella.
+        jdbcTemplate.update("""
+                INSERT INTO citas (codigo, ficha_id, odontologo_id, tratamiento_id, consultorio_id,
+                                   inicio, fin, estado, creado_por_usuario_id)
+                SELECT 'CIT-A-MANO', c.ficha_id, c.odontologo_id, c.tratamiento_id, c.consultorio_id,
+                       c.inicio, c.fin, 'ATENDIDA', c.creado_por_usuario_id
+                FROM citas c
+                JOIN odontologos o ON o.id = c.odontologo_id AND o.cop = 'COP-10001'
+                WHERE c.estado = 'ATENDIDA' AND c.creado_en = c.inicio - INTERVAL '10 days'
+                LIMIT 1
+                """);
+        OffsetDateTime aManoAntes = jdbcTemplate.queryForObject(
+                "SELECT inicio FROM citas WHERE codigo = 'CIT-A-MANO'", OffsetDateTime.class);
+
+        jdbcTemplate.execute(new ClassPathResource(
+                "db/migration/V28__agenda_de_demostracion_al_dia.sql").getContentAsString(StandardCharsets.UTF_8));
+
+        assertTrue(citasDeLaSemilla("c.estado = 'CONFIRMADA' AND c.inicio > CURRENT_TIMESTAMP") > 0,
+                "las citas por venir no volvieron al futuro");
+        assertTrue(citasDeLaSemilla("c.estado = 'CONFIRMADA' AND c.fin < CURRENT_TIMESTAMP"
+                        + " AND c.inicio > CURRENT_TIMESTAMP - INTERVAL '30 days'") > 0,
+                "la cola de cierre debe quedar con una cita reciente");
+        assertTrue(citasDeLaSemilla("c.estado = 'ATENDIDA' AND c.fin < CURRENT_TIMESTAMP"
+                        + " AND c.inicio > CURRENT_TIMESTAMP - INTERVAL '30 days'") > 0,
+                "el historial atendido debe quedar reciente y seguir en el pasado");
+        assertEquals(aManoAntes, jdbcTemplate.queryForObject(
+                "SELECT inicio FROM citas WHERE codigo = 'CIT-A-MANO'", OffsetDateTime.class),
+                "una cita hecha a mano no se mueve");
+
+        Integer bitacoraFutura = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM citas_historial WHERE ocurrido_en > CURRENT_TIMESTAMP", Integer.class);
+        assertEquals(0, bitacoraFutura == null ? -1 : bitacoraFutura,
+                "una transición no puede haber ocurrido en el futuro");
+    }
+
+    private int citasDeLaSemilla(String condicion) {
+        return citasDePerez("c.creado_en = c.inicio - INTERVAL '10 days' AND " + condicion);
     }
 
     private int citasDePerez(String condicion) {
