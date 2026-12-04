@@ -446,6 +446,20 @@ class EntornoReproducibleIntegrationTest {
         assertEquals(0, citasDeLaSemilla("c.estado = 'CONFIRMADA' AND c.inicio > CURRENT_TIMESTAMP"),
                 "la agenda envejecida no debería tener nada por venir");
 
+        // Un paciente dado de baja: su cita sembrada no puede volver a la agenda.
+        jdbcTemplate.update("""
+                UPDATE fichas
+                SET dado_de_baja_en = CURRENT_TIMESTAMP,
+                    motivo_baja = 'Baja de prueba',
+                    baja_por_usuario_id = (SELECT id FROM usuarios WHERE correo = 'admin@dentalcite.com')
+                WHERE documento = '45110006'
+                """);
+        String inicioDelDadoDeBaja = """
+                SELECT c.inicio FROM citas c JOIN fichas f ON f.id = c.ficha_id
+                WHERE f.documento = '45110006'
+                """;
+        OffsetDateTime bajaAntes = jdbcTemplate.queryForObject(inicioDelDadoDeBaja, OffsetDateTime.class);
+
         // Una cita hecha a mano en la misma fecha: su creado_en no lleva la huella.
         jdbcTemplate.update("""
                 INSERT INTO citas (codigo, ficha_id, odontologo_id, tratamiento_id, consultorio_id,
@@ -461,7 +475,7 @@ class EntornoReproducibleIntegrationTest {
                 "SELECT inicio FROM citas WHERE codigo = 'CIT-A-MANO'", OffsetDateTime.class);
 
         jdbcTemplate.execute(new ClassPathResource(
-                "db/migration/V28__agenda_de_demostracion_al_dia.sql").getContentAsString(StandardCharsets.UTF_8));
+                "db/migration/V30__agenda_de_demostracion_recolocada.sql").getContentAsString(StandardCharsets.UTF_8));
 
         assertTrue(citasDeLaSemilla("c.estado = 'CONFIRMADA' AND c.inicio > CURRENT_TIMESTAMP") > 0,
                 "las citas por venir no volvieron al futuro");
@@ -474,6 +488,8 @@ class EntornoReproducibleIntegrationTest {
         assertEquals(aManoAntes, jdbcTemplate.queryForObject(
                 "SELECT inicio FROM citas WHERE codigo = 'CIT-A-MANO'", OffsetDateTime.class),
                 "una cita hecha a mano no se mueve");
+        assertEquals(bajaAntes, jdbcTemplate.queryForObject(inicioDelDadoDeBaja, OffsetDateTime.class),
+                "la cita de un paciente dado de baja no se mueve");
 
         Integer bitacoraFutura = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM citas_historial WHERE ocurrido_en > CURRENT_TIMESTAMP", Integer.class);

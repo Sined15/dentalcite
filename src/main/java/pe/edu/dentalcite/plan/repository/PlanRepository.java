@@ -34,6 +34,13 @@ public interface PlanRepository extends JpaRepository<Plan, UUID> {
             "sesiones.recomendaciones"})
     List<Plan> findByFichaIdOrderByCreadoEnDesc(UUID fichaId);
 
+    /** Los planes que la baja de un paciente debe suspender, bloqueados como en el cierre de una cita. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT p FROM Plan p WHERE p.ficha.id = :fichaId AND p.activo = TRUE")
+    List<Plan> findActivosParaBaja(@Param("fichaId") UUID fichaId);
+
+    boolean existsByFichaId(UUID fichaId);
+
     /** Un plan con sus asociaciones ya resueltas, para responder tras crearlo o suspenderlo. */
     @EntityGraph(attributePaths = {"ficha", "tratamiento", "odontologo", "sesiones", "sesiones.cita",
             "sesiones.recomendaciones"})

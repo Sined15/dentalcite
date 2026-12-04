@@ -121,11 +121,28 @@ public interface CitaRepository extends JpaRepository<Cita, UUID> {
                             AND c.odontologo.ficha.id = :fichaDelOdontologoId
                             AND c.estado <> 'CANCELADA')
               AND NOT EXISTS (SELECT 1 FROM Odontologo o WHERE o.ficha = f)
+              AND f.dadoDeBajaEn IS NULL
             """)
     Page<Ficha> buscarPacientesDeOdontologo(@Param("termino") String termino,
             @Param("prefijo") String prefijo,
             @Param("fichaDelOdontologoId") UUID fichaDelOdontologoId,
             Pageable pageable);
+
+    /**
+     * Las citas que la baja de un paciente debe cancelar. Solo las que aún no han
+     * empezado: las demás tienen que poder cerrarse con su resultado.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            SELECT c FROM Cita c
+            WHERE c.ficha.id = :fichaId
+              AND c.estado = 'CONFIRMADA'
+              AND c.inicio > :ahora
+            ORDER BY c.inicio
+            """)
+    List<Cita> findFuturasParaBaja(@Param("fichaId") UUID fichaId, @Param("ahora") OffsetDateTime ahora);
+
+    boolean existsByFichaId(UUID fichaId);
 
     @Query("""
             SELECT c FROM Cita c

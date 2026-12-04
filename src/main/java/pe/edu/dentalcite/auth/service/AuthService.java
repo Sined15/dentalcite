@@ -62,6 +62,10 @@ public class AuthService {
 
         if (fichaOpt.isPresent()) {
             ficha = fichaOpt.get();
+            if (ficha.estaDadaDeBaja()) {
+                throw new IllegalStateException("Ese documento corresponde a un paciente dado de baja."
+                        + " Contacta con la clínica para reactivarlo.");
+            }
             // Una ficha admite como máximo una cuenta
             final UUID targetFichaId = ficha.getId();
             boolean hasUser = usuarioRepository.existsByFichaId(targetFichaId);

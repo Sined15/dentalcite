@@ -131,7 +131,14 @@ class CierreDeCitaIntegrationTest {
         pacienteUsuarioId = nuevaCuenta("Julio Ramos", "PACIENTE", fichaPaciente);
         recepcionistaId = nuevaCuenta("Recepcion", "RECEPCIONISTA", null);
 
-        consultorio = consultorioRepository.findByInoperativoFalse().get(0);
+        // Un consultorio propio: las citas se siembran respecto a la hora actual y
+        // en uno compartido chocarían, según a qué hora corra la suite, con la
+        // agenda de demostración.
+        consultorio = consultorioRepository.save(Consultorio.builder()
+                .id(UUID.randomUUID())
+                .nombre("Sala de cierre " + UUID.randomUUID().toString().substring(0, 8))
+                .inoperativo(false)
+                .build());
     }
 
     private Ficha nuevaFicha(String nombres, String apellidos) {
@@ -181,6 +188,7 @@ class CierreDeCitaIntegrationTest {
         citas.forEach(id -> historialRepository.findByCitaIdOrderByOcurridoEnAsc(id)
                 .forEach(historialRepository::delete));
         citas.forEach(citaRepository::deleteById);
+        consultorioRepository.deleteById(consultorio.getId());
         usuarioRepository.deleteById(recepcionistaId);
         usuarioRepository.deleteById(pacienteUsuarioId);
         usuarioRepository.deleteById(luisUsuarioId);

@@ -159,6 +159,9 @@ final class MatrizDeControlDeAcceso {
             de(GET, "/pacientes", roles(Rol.RECEPCIONISTA, Rol.ODONTOLOGO, Rol.ADMINISTRADOR)),
             de(GET, "/pacientes/{id}", TODOS),
             de(PUT, "/pacientes/{id}", roles(Rol.RECEPCIONISTA, Rol.ADMINISTRADOR)),
+            de(PATCH, "/pacientes/{id}/baja", roles(Rol.PACIENTE, Rol.ADMINISTRADOR)),
+            de(PATCH, "/pacientes/{id}/reactivar", roles(Rol.ADMINISTRADOR)),
+            de(DELETE, "/pacientes/{id}", roles(Rol.ADMINISTRADOR)),
 
             // Plan de tratamiento y sesiones. El seguimiento es la lista de trabajo
             // del odontólogo; administración lee cada plan por su ficha o su id.

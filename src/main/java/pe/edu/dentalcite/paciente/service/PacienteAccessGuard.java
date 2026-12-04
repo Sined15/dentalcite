@@ -52,6 +52,11 @@ public class PacienteAccessGuard {
                 "Solo puede consultar su propia ficha.");
     }
 
+    public boolean esAdministrador() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth != null && auth.isAuthenticated() && tieneAutoridad(auth, ADMINISTRADOR);
+    }
+
     public UUID odontologoDelListado() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !auth.isAuthenticated()) {

@@ -148,6 +148,11 @@ public class PlanService {
         // mismo vínculo que abrir esa historia.
         accessGuard.verificarLectura(ficha.getId());
 
+        if (ficha.estaDadaDeBaja()) {
+            throw new IllegalStateException("El paciente está dado de baja: un administrador debe"
+                    + " reactivarlo antes de planificar.");
+        }
+
         Tratamiento tratamiento = tratamientoRepository.findById(peticion.getTratamientoId())
                 .filter(t -> Boolean.TRUE.equals(t.getActivo()))
                 .orElseThrow(() -> new ResourceNotFoundException("Tratamiento no encontrado"));

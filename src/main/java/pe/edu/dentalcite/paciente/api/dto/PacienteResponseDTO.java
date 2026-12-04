@@ -23,4 +23,5 @@ public class PacienteResponseDTO {
     private String apellidos;
     private String telefono;
     private boolean tieneCuenta;
+    private boolean dadoDeBaja;
 }

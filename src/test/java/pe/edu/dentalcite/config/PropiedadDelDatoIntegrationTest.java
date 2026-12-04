@@ -298,6 +298,19 @@ class PropiedadDelDatoIntegrationTest {
     }
 
     @Test
+    void baja_ajenaEInexistente_danElMismoCuerpoAlPacienteYNoTocanLaFicha() throws Exception {
+        String cuerpo = "{\"motivo\":\"Me mudo\",\"contrasena\":\"cualquiera\"}";
+
+        assertEquals(
+                rechazado(como(aliciaId, "PACIENTE", conCuerpo(
+                        patch("/api/v1/pacientes/" + fichaBruno.getId() + "/baja"), cuerpo))),
+                rechazado(como(aliciaId, "PACIENTE", conCuerpo(
+                        patch("/api/v1/pacientes/" + UUID.randomUUID() + "/baja"), cuerpo))));
+
+        assertFalse(fichaRepository.findById(fichaBruno.getId()).orElseThrow().estaDadaDeBaja());
+    }
+
+    @Test
     void ficha_unOdontologoAbreLaDeUnPacienteQueNoHaAtendido_retornaForbidden() throws Exception {
         rechazado(como(luisUsuarioId, "ODONTOLOGO", get("/api/v1/pacientes/" + fichaBruno.getId())));
     }

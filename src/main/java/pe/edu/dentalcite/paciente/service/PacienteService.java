@@ -7,8 +7,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import pe.edu.dentalcite.cita.api.dto.CitaResumenDTO;
 import pe.edu.dentalcite.cita.repository.CitaRepository;
 import pe.edu.dentalcite.cita.service.CitaConsultaService;
+import pe.edu.dentalcite.plan.repository.PlanRepository;
 import pe.edu.dentalcite.common.exception.ResourceNotFoundException;
 import pe.edu.dentalcite.consentimiento.domain.Consentimiento;
 import pe.edu.dentalcite.consentimiento.repository.ConsentimientoRepository;
@@ -52,6 +54,7 @@ public class PacienteService {
     private final CitaConsultaService citaConsultaService;
     private final PacienteAccessGuard accessGuard;
     private final OdontologoRepository odontologoRepository;
+    private final PlanRepository planRepository;
 
     @Transactional
     public PacienteResponseDTO registrar(PacienteRequestDTO request) {
@@ -59,8 +62,12 @@ public class PacienteService {
         String documento = request.getDocumento().trim();
 
         if (fichaRepository.existsByTipoDocumentoAndDocumento(tipoDocumento, documento)) {
-            throw new IllegalStateException(
-                    "Ya existe un paciente registrado con ese tipo y número de documento.");
+            boolean deBaja = fichaRepository.findByTipoDocumentoAndDocumento(tipoDocumento, documento)
+                    .map(Ficha::estaDadaDeBaja)
+                    .orElse(false);
+            throw new IllegalStateException(deBaja
+                    ? "Ese documento corresponde a un paciente dado de baja: un administrador puede reactivarlo."
+                    : "Ya existe un paciente registrado con ese tipo y número de documento.");
         }
 
         String numeroHistoria = String.format("HC-%05d", fichaRepository.getNextHistoriaClinica());
@@ -83,13 +90,16 @@ public class PacienteService {
     }
 
     @Transactional(readOnly = true)
-    public Page<PacienteResponseDTO> buscar(String q, Pageable pageable) {
+    public Page<PacienteResponseDTO> buscar(String q, boolean incluirBajas, Pageable pageable) {
         String termino = normalizarOpcional(q);
         String prefijo = termino == null ? null : termino.toLowerCase(Locale.ROOT) + "%";
 
         UUID fichaDelOdontologo = accessGuard.odontologoDelListado();
+        // Para los demás roles se ignora: reactivar es del administrador, y es el único
+        // al que le sirve encontrar a quien está dado de baja.
+        boolean conBajas = incluirBajas && accessGuard.esAdministrador();
         Page<Ficha> pagina = fichaDelOdontologo == null
-                ? fichaRepository.buscar(termino, prefijo, sanitizarPaginacion(pageable))
+                ? fichaRepository.buscar(termino, prefijo, conBajas, sanitizarPaginacion(pageable))
                 : citaRepository.buscarPacientesDeOdontologo(termino, prefijo, fichaDelOdontologo,
                         sanitizarPaginacion(pageable));
 
@@ -109,6 +119,9 @@ public class PacienteService {
         }
         accessGuard.verificarLectura(id);
 
+        boolean esAdministrador = accessGuard.esAdministrador();
+        List<CitaResumenDTO> citas = citaConsultaService.deFicha(id);
+
         return PacienteDetalleDTO.builder()
                 .id(ficha.getId())
                 .numeroHistoria(ficha.getNumeroHistoria())
@@ -119,14 +132,31 @@ public class PacienteService {
                 .telefono(ficha.getTelefono())
                 .alergias(ficha.getAlergias())
                 .tieneCuenta(usuarioRepository.existsByFichaId(id))
-                .citas(citaConsultaService.deFicha(id))
+                .citas(citas)
+                .dadoDeBaja(ficha.estaDadaDeBaja())
+                .dadoDeBajaEn(ficha.getDadoDeBajaEn())
+                // El motivo puede ser personal: solo lo lee quien puede reactivar.
+                .motivoBaja(esAdministrador ? ficha.getMotivoBaja() : null)
+                .eliminable(esAdministrador && esEliminable(id, citas))
                 .build();
+    }
+
+    private boolean esEliminable(UUID fichaId, List<CitaResumenDTO> citas) {
+        return citas.isEmpty()
+                && !planRepository.existsByFichaId(fichaId)
+                && usuarioRepository.findByFichaId(fichaId)
+                        .map(cuenta -> "PACIENTE".equals(cuenta.getRol()))
+                        .orElse(true);
     }
 
     @Transactional
     public PacienteDetalleDTO actualizar(UUID id, PacienteUpdateRequestDTO request) {
         Ficha ficha = fichaRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Paciente no encontrado con ID: " + id));
+        if (ficha.estaDadaDeBaja()) {
+            throw new IllegalStateException("El paciente está dado de baja: un administrador debe"
+                    + " reactivarlo antes de editar su ficha.");
+        }
 
         ficha.setNombres(request.getNombres().trim());
         ficha.setApellidos(request.getApellidos().trim());
@@ -171,6 +201,7 @@ public class PacienteService {
                 .apellidos(ficha.getApellidos())
                 .telefono(ficha.getTelefono())
                 .tieneCuenta(tieneCuenta)
+                .dadoDeBaja(ficha.estaDadaDeBaja())
                 .build();
     }
 }

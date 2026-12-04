@@ -30,6 +30,8 @@ import org.springframework.data.domain.Sort;
 public class UsuarioService {
 
     private static final String ROL_ODONTOLOGO = "ODONTOLOGO";
+    private static final String FICHA_DE_BAJA =
+            "Ese paciente está dado de baja: reactívelo desde su ficha.";
     private static final String ROL_PACIENTE = "PACIENTE";
 
     private final UsuarioRepository usuarioRepository;
@@ -124,6 +126,9 @@ public class UsuarioService {
 
         if (existente.isPresent()) {
             pe.edu.dentalcite.ficha.domain.Ficha ficha = existente.get();
+            if (ficha.estaDadaDeBaja()) {
+                throw new IllegalStateException(FICHA_DE_BAJA);
+            }
             if (usuarioRepository.existsByFichaId(ficha.getId())) {
                 throw new IllegalStateException("La ficha de esa persona ya tiene una cuenta asociada.");
             }
@@ -163,6 +168,7 @@ public class UsuarioService {
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado con ID: " + id));
         verificarQueNoSeRetiraASiMismo(usuario, request.getRol(), request.getActivo());
+        verificarQueNoReactivaUnaBaja(usuario, request.getActivo());
 
         boolean tokensInvalidos = false;
 
@@ -195,6 +201,7 @@ public class UsuarioService {
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado con ID: " + id));
         verificarQueNoSeRetiraASiMismo(usuario, request.getRol(), request.getActivo());
+        verificarQueNoReactivaUnaBaja(usuario, request.getActivo());
 
         boolean tokensInvalidos = !request.getRol().equals(usuario.getRol())
                 || !request.getActivo().equals(usuario.getActivo());
@@ -209,6 +216,17 @@ public class UsuarioService {
         }
 
         return mapToDTO(usuarioRepository.save(usuario));
+    }
+
+    /**
+     * Activar la cuenta por aquí devolvería el acceso a quien sigue dado de baja, con la
+     * ficha fuera del padrón y sin poder reservar. Reactivar es una operación de la ficha.
+     */
+    private void verificarQueNoReactivaUnaBaja(Usuario usuario, Boolean activoNuevo) {
+        if (Boolean.TRUE.equals(activoNuevo) && !Boolean.TRUE.equals(usuario.getActivo())
+                && usuario.getFicha() != null && usuario.getFicha().estaDadaDeBaja()) {
+            throw new IllegalStateException(FICHA_DE_BAJA);
+        }
     }
 
     private void verificarQueNoSeRetiraASiMismo(Usuario usuario, String rolNuevo, Boolean activoNuevo) {

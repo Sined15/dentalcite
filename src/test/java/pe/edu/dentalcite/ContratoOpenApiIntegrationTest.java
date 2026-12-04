@@ -84,6 +84,8 @@ class ContratoOpenApiIntegrationTest {
                 "/api/v1/citas/{id}/resultado",
                 "/api/v1/pacientes",
                 "/api/v1/pacientes/{id}",
+                "/api/v1/pacientes/{id}/baja",
+                "/api/v1/pacientes/{id}/reactivar",
                 "/api/v1/planes",
                 "/api/v1/planes/{id}/suspender",
                 "/api/v1/publico/tratamientos",

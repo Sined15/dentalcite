@@ -35,6 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
@@ -75,6 +76,9 @@ class PacienteServiceTest {
 
     @Mock
     private pe.edu.dentalcite.odontologo.repository.OdontologoRepository odontologoRepository;
+
+    @Mock
+    private pe.edu.dentalcite.plan.repository.PlanRepository planRepository;
 
     @InjectMocks
     private PacienteService pacienteService;
@@ -190,11 +194,11 @@ class PacienteServiceTest {
     void buscar_comoRecepcion_pasaElTerminoYSuPrefijoEnMinusculas() {
         Ficha ficha = fichaDe("Rosa", "Huaman", "71234567");
         when(accessGuard.odontologoDelListado()).thenReturn(null);
-        when(fichaRepository.buscar(eq("Huaman"), eq("huaman%"), any(Pageable.class)))
+        when(fichaRepository.buscar(eq("Huaman"), eq("huaman%"), eq(false), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(ficha)));
         when(usuarioRepository.fichasConCuenta(anyCollection())).thenReturn(Set.of());
 
-        var pagina = pacienteService.buscar("Huaman", PageRequest.of(0, 20));
+        var pagina = pacienteService.buscar("Huaman", false, PageRequest.of(0, 20));
 
         assertEquals(1, pagina.getTotalElements());
         assertFalse(pagina.getContent().get(0).isTieneCuenta());
@@ -209,19 +213,19 @@ class PacienteServiceTest {
         when(citaRepository.buscarPacientesDeOdontologo(any(), any(), eq(fichaDelOdontologo), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of()));
 
-        pacienteService.buscar(null, PageRequest.of(0, 20));
+        pacienteService.buscar(null, false, PageRequest.of(0, 20));
 
-        verify(fichaRepository, never()).buscar(any(), any(), any());
+        verify(fichaRepository, never()).buscar(any(), any(), anyBoolean(), any());
     }
 
     /** Sin termino el listado se abre poblado: el nulo significa «todas». */
     @Test
     void buscar_sinTermino_noFiltraNada() {
         when(accessGuard.odontologoDelListado()).thenReturn(null);
-        when(fichaRepository.buscar(isNull(), isNull(), any(Pageable.class)))
+        when(fichaRepository.buscar(isNull(), isNull(), eq(false), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of()));
 
-        assertTrue(pacienteService.buscar("   ", PageRequest.of(0, 20)).isEmpty());
+        assertTrue(pacienteService.buscar("   ", false, PageRequest.of(0, 20)).isEmpty());
     }
 
     /**
@@ -231,13 +235,13 @@ class PacienteServiceTest {
     @Test
     void buscar_conOrdenNoPermitido_caeAlOrdenPorApellidos() {
         when(accessGuard.odontologoDelListado()).thenReturn(null);
-        when(fichaRepository.buscar(any(), any(), any(Pageable.class)))
+        when(fichaRepository.buscar(any(), any(), anyBoolean(), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of()));
 
-        pacienteService.buscar(null, PageRequest.of(0, 20, Sort.by("contrasenaHash")));
+        pacienteService.buscar(null, false, PageRequest.of(0, 20, Sort.by("contrasenaHash")));
 
         ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
-        verify(fichaRepository).buscar(any(), any(), captor.capture());
+        verify(fichaRepository).buscar(any(), any(), anyBoolean(), captor.capture());
         assertEquals(Sort.by(Sort.Order.asc("apellidos"), Sort.Order.asc("nombres")),
                 captor.getValue().getSort());
     }

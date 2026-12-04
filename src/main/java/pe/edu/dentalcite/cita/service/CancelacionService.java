@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import pe.edu.dentalcite.cita.api.dto.CitaResponseDTO;
@@ -82,6 +83,20 @@ public class CancelacionService {
             throw new ReglaIncumplidaException(ventana.motivoDelRechazo());
         }
 
+        registrarCancelacion(cita, motivo, responsable);
+        return mapear(cita);
+    }
+
+    /**
+     * La transición en sí, sin las comprobaciones de quién cancela qué. La comparte la
+     * baja de un paciente, a la que no se le aplica la ventana de cancelación: quien se
+     * va de la clínica no puede conservar una cita por faltar menos de un día.
+     *
+     * <p>Exige la transacción de quien llama, para que la cita y su bitácora caigan
+     * junto con lo demás que esa operación escriba.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void registrarCancelacion(Cita cita, String motivo, Usuario responsable) {
         String estadoAnterior = cita.getEstado();
         cita.setEstado(Cita.ESTADO_CANCELADA);
         cita.setMotivoCancelacion(motivo);
@@ -98,7 +113,6 @@ public class CancelacionService {
         franjasCache.invalidarTrasCommit();
 
         log.info("Cita {} cancelada", cita.getCodigo());
-        return mapear(cita);
     }
 
     private void verificarQueEsSuya(Cita cita, Usuario solicitante) {

@@ -20,6 +20,8 @@ public class AutorDeLaReserva {
     private static final String PACIENTE = "SCOPE_PACIENTE";
     private static final String RECEPCIONISTA = "SCOPE_RECEPCIONISTA";
     private static final String ADMINISTRADOR = "SCOPE_ADMINISTRADOR";
+    private static final String DADO_DE_BAJA = "El paciente está dado de baja: un administrador debe"
+            + " reactivarlo antes de reservar.";
 
     private final UsuarioRepository usuarioRepository;
     private final FichaRepository fichaRepository;
@@ -54,7 +56,13 @@ public class AutorDeLaReserva {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,
                     "La cuenta no tiene una ficha clínica asociada");
         }
-        return new Reserva(usuario.getFicha().getId(), usuario.getId());
+        // Se pregunta al repositorio y no a la entidad: la reserva corre sin transacción
+        // abierta, así que la ficha de la cuenta es un proxy que no se puede inicializar.
+        UUID fichaId = usuario.getFicha().getId();
+        if (fichaRepository.existsByIdAndDadoDeBajaEnIsNotNull(fichaId)) {
+            throw new IllegalStateException(DADO_DE_BAJA);
+        }
+        return new Reserva(fichaId, usuario.getId());
     }
 
     private Reserva enNombreDeOtro(Authentication auth, UUID pacienteId) {
@@ -64,6 +72,9 @@ public class AutorDeLaReserva {
         }
         if (!fichaRepository.existsById(pacienteId)) {
             throw new ResourceNotFoundException("Paciente no encontrado");
+        }
+        if (fichaRepository.existsByIdAndDadoDeBajaEnIsNotNull(pacienteId)) {
+            throw new IllegalStateException(DADO_DE_BAJA);
         }
         return new Reserva(pacienteId, usuarioAutenticado(auth).getId());
     }
