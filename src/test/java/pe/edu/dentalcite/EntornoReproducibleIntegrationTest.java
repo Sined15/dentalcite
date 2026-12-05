@@ -512,6 +512,84 @@ class EntornoReproducibleIntegrationTest {
     }
 
     /**
+     * El tratamiento en curso que se enseña: un plan activo con todo pendiente,
+     * una cita del viernes para cerrar y otra el lunes. Las fechas son fijas, así
+     * que se afirma sobre ellas y no sobre el reloj.
+     */
+    @Test
+    void alArrancar_quedaUnTratamientoEnCursoListoParaCerrar() {
+        assertEquals(List.of("2026-12-04", "2026-12-07"), citasConfirmadasDeDenisConPerez());
+        assertEquals(4, sesionesPendientesDelPlanDeDenis());
+    }
+
+    /**
+     * En la base desplegada la persona ya existe con su propio documento: la
+     * semilla tiene que colgar de esa ficha, no crear otra, y esquivar la hora
+     * que alguien haya reservado a mano.
+     */
+    @Test
+    @Transactional
+    void tratamientoEnCurso_conElPacienteYaRegistrado_usaSuFichaYEsquivaLoReservado() throws Exception {
+        // Se deshace lo sembrado y se deja a la persona como tras registrarse.
+        jdbcTemplate.update("DELETE FROM planes WHERE ficha_id IN"
+                + " (SELECT id FROM fichas WHERE documento = '45110007')");
+        jdbcTemplate.update("DELETE FROM citas WHERE ficha_id IN"
+                + " (SELECT id FROM fichas WHERE documento = '45110007')");
+        jdbcTemplate.update("UPDATE fichas SET documento = '70000001' WHERE documento = '45110007'");
+
+        // Otro paciente ocupa las 11:00 del lunes.
+        jdbcTemplate.update("""
+                INSERT INTO citas (codigo, ficha_id, odontologo_id, tratamiento_id, consultorio_id,
+                                   inicio, fin, estado)
+                SELECT 'CIT-OCUPA', f.id, o.id, t.id, c.id,
+                       TIMESTAMPTZ '2026-12-07 11:00-05', TIMESTAMPTZ '2026-12-07 11:30-05', 'CONFIRMADA'
+                FROM fichas f, odontologos o, tratamientos t, consultorios c
+                WHERE f.documento = '45110002' AND o.cop = 'COP-10001'
+                  AND t.codigo = 'TRT-001' AND c.nombre = 'Consultorio 3'
+                """);
+
+        String script = new ClassPathResource("db/migration/V31__tratamiento_en_curso_de_demostracion.sql")
+                .getContentAsString(StandardCharsets.UTF_8);
+        jdbcTemplate.execute(script);
+        jdbcTemplate.execute(script);
+
+        assertEquals(1, jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM fichas WHERE nombres = 'Denis' AND apellidos = 'Cosi'", Integer.class));
+        assertEquals(List.of("2026-12-04", "2026-12-07"), citasConfirmadasDeDenisConPerez(),
+                "ejecutarlo dos veces no puede duplicar citas");
+        assertEquals(4, sesionesPendientesDelPlanDeDenis());
+        assertEquals(0, jdbcTemplate.queryForObject("""
+                SELECT COUNT(*)
+                FROM citas c JOIN fichas f ON f.id = c.ficha_id
+                WHERE f.documento = '70000001'
+                  AND c.inicio < TIMESTAMPTZ '2026-12-07 11:30-05'
+                  AND c.fin > TIMESTAMPTZ '2026-12-07 11:00-05'
+                """, Integer.class), "la hora ya reservada se respeta");
+    }
+
+    private List<String> citasConfirmadasDeDenisConPerez() {
+        return jdbcTemplate.queryForList("""
+                SELECT ((c.inicio AT TIME ZONE 'America/Lima')::date)::text
+                FROM citas c
+                JOIN fichas f ON f.id = c.ficha_id
+                JOIN odontologos o ON o.id = c.odontologo_id AND o.cop = 'COP-10001'
+                WHERE f.nombres = 'Denis' AND f.apellidos = 'Cosi' AND c.estado = 'CONFIRMADA'
+                ORDER BY c.inicio
+                """, String.class);
+    }
+
+    private int sesionesPendientesDelPlanDeDenis() {
+        Integer n = jdbcTemplate.queryForObject("""
+                SELECT COUNT(*)
+                FROM plan_sesiones s
+                JOIN planes p ON p.id = s.plan_id AND p.activo
+                JOIN fichas f ON f.id = p.ficha_id
+                WHERE f.nombres = 'Denis' AND f.apellidos = 'Cosi' AND s.estado = 'PENDIENTE'
+                """, Integer.class);
+        return n == null ? 0 : n;
+    }
+
+    /**
      * Y esas cuentas entran con la contraseña documentada, como las cuatro de
      * `V8`: una credencial sembrada que no puede iniciar sesión es justo el fallo
      * que `V8` vino a corregir, y nada lo detectaba.
