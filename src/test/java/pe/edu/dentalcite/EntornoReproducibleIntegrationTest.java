@@ -636,8 +636,15 @@ class EntornoReproducibleIntegrationTest {
                 JOIN plan_sesiones s ON s.plan_id = p.id
                 WHERE p.activo
                 """;
-        assertEquals(List.of("ATENDIDA", "ATENDIDA", "ATENDIDA", "PENDIENTE"),
+        assertEquals(List.of("CERRADA", "CERRADA", "CERRADA", "PENDIENTE"),
                 jdbcTemplate.queryForList("SELECT s.estado " + plan + " ORDER BY s.numero", String.class));
+        // Cada sesión cerrada dice qué cuidados seguir y cuándo volver.
+        assertEquals(List.of("2026-11-20", "2026-11-27", "2026-12-04"), jdbcTemplate.queryForList(
+                "SELECT s.proximo_control::text " + plan + " AND s.estado = 'CERRADA' ORDER BY s.numero",
+                String.class));
+        assertEquals(List.of(2, 1, 2), jdbcTemplate.queryForList(
+                "SELECT (SELECT COUNT(*) FROM plan_sesion_recomendaciones x WHERE x.sesion_id = s.id)::int "
+                        + plan + " AND s.estado = 'CERRADA' ORDER BY s.numero", Integer.class));
         assertEquals(1, jdbcTemplate.queryForObject("""
                 SELECT COUNT(*)
                 FROM citas c
@@ -646,6 +653,36 @@ class EntornoReproducibleIntegrationTest {
                 WHERE c.estado = 'CONFIRMADA'
                   AND (c.inicio AT TIME ZONE 'America/Lima')::date = DATE '2026-12-04'
                 """, Integer.class));
+    }
+
+    /**
+     * Cerradas las citas desde la aplicación, el reinicio devuelve los dos
+     * tratamientos al punto de partida y de Rosa solo se lleva la ortodoncia.
+     */
+    @Test
+    @Transactional
+    void reinicioDeLosTratamientosPorCerrar_trasCerrarLasCitas_lasDejaOtraVezPendientes() throws Exception {
+        String deRosa = "(SELECT id FROM fichas WHERE documento = '40987654')";
+        String ortodoncia = "(SELECT id FROM tratamientos WHERE codigo = 'TRT-003')";
+        jdbcTemplate.update("UPDATE citas SET estado = 'ATENDIDA' WHERE estado = 'CONFIRMADA'"
+                + " AND (inicio AT TIME ZONE 'America/Lima')::date = DATE '2026-12-04'");
+        jdbcTemplate.update("UPDATE plan_sesiones s SET estado = 'ATENDIDA', cita_id = c.id"
+                + " FROM planes p, citas c WHERE s.plan_id = p.id AND s.numero = 4"
+                + " AND p.ficha_id = " + deRosa + " AND c.ficha_id = p.ficha_id"
+                + " AND c.tratamiento_id = p.tratamiento_id AND p.tratamiento_id = " + ortodoncia
+                + " AND (c.inicio AT TIME ZONE 'America/Lima')::date = DATE '2026-12-04'");
+        String otrasDeRosa = "SELECT COUNT(*) FROM citas WHERE ficha_id = " + deRosa
+                + " AND tratamiento_id <> " + ortodoncia;
+        Integer otrasAntes = jdbcTemplate.queryForObject(otrasDeRosa, Integer.class);
+
+        jdbcTemplate.execute(new ClassPathResource(
+                "db/migration/V34__reinicio_de_los_tratamientos_por_cerrar.sql")
+                .getContentAsString(StandardCharsets.UTF_8));
+
+        assertEquals(List.of("2026-12-04", "2026-12-07"), citasConfirmadasDeDenisConPerez());
+        assertEquals(5, sesionesPendientesDelPlanDeDenis());
+        alArrancar_quedaUnPlanAUnaCitaDeTerminar();
+        assertEquals(otrasAntes, jdbcTemplate.queryForObject(otrasDeRosa, Integer.class));
     }
 
     /**
