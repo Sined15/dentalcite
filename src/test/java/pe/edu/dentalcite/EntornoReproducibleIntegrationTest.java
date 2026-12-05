@@ -519,7 +519,41 @@ class EntornoReproducibleIntegrationTest {
     @Test
     void alArrancar_quedaUnTratamientoEnCursoListoParaCerrar() {
         assertEquals(List.of("2026-12-04", "2026-12-07"), citasConfirmadasDeDenisConPerez());
-        assertEquals(4, sesionesPendientesDelPlanDeDenis());
+        assertEquals(5, sesionesPendientesDelPlanDeDenis());
+    }
+
+    /**
+     * Reiniciar la demostración tiene que llevarse lo hecho desde la aplicación
+     * con ese paciente, incluida una cita que ya ocupaba una sesión, y no tocar
+     * a nadie más.
+     */
+    @Test
+    @Transactional
+    void reinicioDelTratamiento_trasUsarlo_vuelveAlPuntoDePartidaSinTocarAOtros() throws Exception {
+        String deDenis = "(SELECT id FROM fichas WHERE nombres = 'Denis' AND apellidos = 'Cosi')";
+        // Se cierra la cita del viernes y se abre un segundo plan.
+        jdbcTemplate.update("UPDATE citas SET estado = 'ATENDIDA' WHERE ficha_id = " + deDenis
+                + " AND inicio < TIMESTAMPTZ '2026-12-05 00:00-05'");
+        jdbcTemplate.update("UPDATE plan_sesiones SET estado = 'ATENDIDA', cita_id ="
+                + " (SELECT id FROM citas WHERE estado = 'ATENDIDA' AND ficha_id = " + deDenis + ")"
+                + " WHERE numero = 1 AND plan_id IN (SELECT id FROM planes WHERE ficha_id = " + deDenis + ")");
+        jdbcTemplate.update("INSERT INTO planes (ficha_id, tratamiento_id, odontologo_id, sesiones_previstas)"
+                + " SELECT " + deDenis + ", t.id, o.id, 4 FROM tratamientos t, odontologos o"
+                + " WHERE t.codigo = 'TRT-001' AND o.cop = 'COP-10001'");
+        String citasAjenas = "SELECT COUNT(*) FROM citas WHERE ficha_id <> " + deDenis;
+        Integer ajenasAntes = jdbcTemplate.queryForObject(citasAjenas, Integer.class);
+
+        jdbcTemplate.execute(new ClassPathResource(
+                "db/migration/V32__reinicio_del_tratamiento_de_demostracion.sql")
+                .getContentAsString(StandardCharsets.UTF_8));
+
+        assertEquals(List.of("2026-12-04", "2026-12-07"), citasConfirmadasDeDenisConPerez());
+        assertEquals(5, sesionesPendientesDelPlanDeDenis());
+        assertEquals(1, jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM planes WHERE ficha_id = " + deDenis, Integer.class));
+        assertEquals(2, jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM citas WHERE ficha_id = " + deDenis, Integer.class));
+        assertEquals(ajenasAntes, jdbcTemplate.queryForObject(citasAjenas, Integer.class));
     }
 
     /**
@@ -587,6 +621,31 @@ class EntornoReproducibleIntegrationTest {
                 WHERE f.nombres = 'Denis' AND f.apellidos = 'Cosi' AND s.estado = 'PENDIENTE'
                 """, Integer.class);
         return n == null ? 0 : n;
+    }
+
+    /**
+     * El plan a una cita de completarse: tres sesiones ya ocupadas, en orden, y
+     * una cita terminada del mismo tratamiento esperando su cierre.
+     */
+    @Test
+    void alArrancar_quedaUnPlanAUnaCitaDeTerminar() {
+        String plan = """
+                FROM planes p
+                JOIN fichas f ON f.id = p.ficha_id AND f.documento = '40987654'
+                JOIN tratamientos t ON t.id = p.tratamiento_id AND t.codigo = 'TRT-003'
+                JOIN plan_sesiones s ON s.plan_id = p.id
+                WHERE p.activo
+                """;
+        assertEquals(List.of("ATENDIDA", "ATENDIDA", "ATENDIDA", "PENDIENTE"),
+                jdbcTemplate.queryForList("SELECT s.estado " + plan + " ORDER BY s.numero", String.class));
+        assertEquals(1, jdbcTemplate.queryForObject("""
+                SELECT COUNT(*)
+                FROM citas c
+                JOIN fichas f ON f.id = c.ficha_id AND f.documento = '40987654'
+                JOIN tratamientos t ON t.id = c.tratamiento_id AND t.codigo = 'TRT-003'
+                WHERE c.estado = 'CONFIRMADA'
+                  AND (c.inicio AT TIME ZONE 'America/Lima')::date = DATE '2026-12-04'
+                """, Integer.class));
     }
 
     /**
