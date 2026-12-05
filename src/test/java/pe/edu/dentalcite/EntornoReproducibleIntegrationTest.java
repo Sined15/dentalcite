@@ -639,9 +639,9 @@ class EntornoReproducibleIntegrationTest {
         assertEquals(List.of("CERRADA", "CERRADA", "CERRADA", "PENDIENTE"),
                 jdbcTemplate.queryForList("SELECT s.estado " + plan + " ORDER BY s.numero", String.class));
         // Cada sesión cerrada dice qué cuidados seguir y cuándo volver.
-        assertEquals(List.of("2026-11-20", "2026-11-27", "2026-12-04"), jdbcTemplate.queryForList(
-                "SELECT s.proximo_control::text " + plan + " AND s.estado = 'CERRADA' ORDER BY s.numero",
-                String.class));
+        assertEquals(3, jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) " + plan + " AND s.proximo_control = (SELECT (c.inicio AT TIME ZONE"
+                        + " 'America/Lima')::date + 7 FROM citas c WHERE c.id = s.cita_id)", Integer.class));
         assertEquals(List.of(2, 1, 2), jdbcTemplate.queryForList(
                 "SELECT (SELECT COUNT(*) FROM plan_sesion_recomendaciones x WHERE x.sesion_id = s.id)::int "
                         + plan + " AND s.estado = 'CERRADA' ORDER BY s.numero", Integer.class));
@@ -650,39 +650,37 @@ class EntornoReproducibleIntegrationTest {
                 FROM citas c
                 JOIN fichas f ON f.id = c.ficha_id AND f.documento = '40987654'
                 JOIN tratamientos t ON t.id = c.tratamiento_id AND t.codigo = 'TRT-003'
-                WHERE c.estado = 'CONFIRMADA'
-                  AND (c.inicio AT TIME ZONE 'America/Lima')::date = DATE '2026-12-04'
+                WHERE c.estado = 'CONFIRMADA' AND c.fin < CURRENT_TIMESTAMP
+                  AND c.inicio > CURRENT_TIMESTAMP - INTERVAL '10 days'
                 """, Integer.class));
     }
 
     /**
-     * Cerradas las citas desde la aplicación, el reinicio devuelve los dos
-     * tratamientos al punto de partida y de Rosa solo se lleva la ortodoncia.
+     * Cerrada la última cita desde la aplicación, el reinicio devuelve la
+     * ortodoncia de Rosa al punto de partida sin tocar nada más.
      */
     @Test
     @Transactional
-    void reinicioDeLosTratamientosPorCerrar_trasCerrarLasCitas_lasDejaOtraVezPendientes() throws Exception {
+    void reinicioDeLaOrtodonciaDeRosa_trasCerrarla_laDejaOtraVezPorCerrar() throws Exception {
         String deRosa = "(SELECT id FROM fichas WHERE documento = '40987654')";
         String ortodoncia = "(SELECT id FROM tratamientos WHERE codigo = 'TRT-003')";
-        jdbcTemplate.update("UPDATE citas SET estado = 'ATENDIDA' WHERE estado = 'CONFIRMADA'"
-                + " AND (inicio AT TIME ZONE 'America/Lima')::date = DATE '2026-12-04'");
-        jdbcTemplate.update("UPDATE plan_sesiones s SET estado = 'ATENDIDA', cita_id = c.id"
-                + " FROM planes p, citas c WHERE s.plan_id = p.id AND s.numero = 4"
-                + " AND p.ficha_id = " + deRosa + " AND c.ficha_id = p.ficha_id"
-                + " AND c.tratamiento_id = p.tratamiento_id AND p.tratamiento_id = " + ortodoncia
-                + " AND (c.inicio AT TIME ZONE 'America/Lima')::date = DATE '2026-12-04'");
-        String otrasDeRosa = "SELECT COUNT(*) FROM citas WHERE ficha_id = " + deRosa
-                + " AND tratamiento_id <> " + ortodoncia;
-        Integer otrasAntes = jdbcTemplate.queryForObject(otrasDeRosa, Integer.class);
+        String porCerrar = "(SELECT id FROM citas WHERE estado = 'CONFIRMADA' AND fin < CURRENT_TIMESTAMP"
+                + " AND ficha_id = " + deRosa + " AND tratamiento_id = " + ortodoncia + ")";
+        jdbcTemplate.update("UPDATE plan_sesiones SET estado = 'ATENDIDA', cita_id = " + porCerrar
+                + " WHERE numero = 4 AND plan_id IN (SELECT id FROM planes WHERE activo"
+                + " AND ficha_id = " + deRosa + " AND tratamiento_id = " + ortodoncia + ")");
+        jdbcTemplate.update("UPDATE citas SET estado = 'ATENDIDA' WHERE id IN"
+                + " (SELECT cita_id FROM plan_sesiones WHERE numero = 4)");
+        String ajenas = "SELECT COUNT(*) FROM citas WHERE ficha_id <> " + deRosa
+                + " OR tratamiento_id <> " + ortodoncia;
+        Integer ajenasAntes = jdbcTemplate.queryForObject(ajenas, Integer.class);
 
         jdbcTemplate.execute(new ClassPathResource(
-                "db/migration/V34__reinicio_de_los_tratamientos_por_cerrar.sql")
+                "db/migration/V35__ortodoncia_de_rosa_por_cerrar.sql")
                 .getContentAsString(StandardCharsets.UTF_8));
 
-        assertEquals(List.of("2026-12-04", "2026-12-07"), citasConfirmadasDeDenisConPerez());
-        assertEquals(5, sesionesPendientesDelPlanDeDenis());
         alArrancar_quedaUnPlanAUnaCitaDeTerminar();
-        assertEquals(otrasAntes, jdbcTemplate.queryForObject(otrasDeRosa, Integer.class));
+        assertEquals(ajenasAntes, jdbcTemplate.queryForObject(ajenas, Integer.class));
     }
 
     /**
